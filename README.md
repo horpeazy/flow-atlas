@@ -2,7 +2,7 @@
 
 **A documentation-grounded assistant for n8n operations.** Ask about setup, nodes, integrations, troubleshooting, or a multi-step workflow design. Flow Atlas retrieves from a pinned copy of the official n8n docs, cites the source pages it used, and declines to invent steps when evidence is missing.
 
-This is an independent portfolio project. It is not affiliated with or endorsed by n8n. The app is currently a local demo; the [production runbook](docs/production-runbook.md) describes a single-instance deployment, but this README does not claim a hosted service is live.
+This is an independent portfolio project. It is not affiliated with or endorsed by n8n. The app is currently a local demo; the [production runbook](docs/production-runbook.md) and [Oracle Always Free guide](docs/oracle-always-free.md) describe a single-instance deployment, but this README does not claim a hosted service is live.
 
 ## What it does
 
