@@ -12,7 +12,7 @@ import sqlite3
 import time
 from urllib.parse import urlsplit
 
-import observability
+from flow_atlas.operations import observability
 
 
 class ProductionConfigError(ValueError):

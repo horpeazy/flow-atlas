@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
-import index_bootstrap
+from flow_atlas.operations import index_bootstrap
 
 
 def _archive(files):

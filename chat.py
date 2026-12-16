@@ -14,13 +14,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-import observability
-import production_guard
-import index_bootstrap
+from flow_atlas.operations import observability
+from flow_atlas.operations import production_guard
+from flow_atlas.operations import index_bootstrap
 import rag_client
 import rag_workflow
 from flow_atlas.ui import browser_history, ui_layout
-from utils.logger import logger
+from flow_atlas.utils.logger import logger
 
 st.set_page_config(page_title="Flow Atlas · n8n docs", page_icon="🧭", layout="centered")
 

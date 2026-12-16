@@ -1,12 +1,12 @@
 import chromadb
 from typing import Dict, List, Optional
 from pathlib import Path
-from utils.logger import logger
+from flow_atlas.utils.logger import logger
 from openai import OpenAI
 import os
 import json
 import re
-import observability
+from flow_atlas.operations import observability
 from embedding_model_config import collection_embedding_model
 from retrieval_strategies import (
     chroma_result,

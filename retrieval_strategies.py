@@ -6,8 +6,8 @@ import time
 from collections import defaultdict
 from typing import Any
 
-from utils.logger import logger
-import observability
+from flow_atlas.utils.logger import logger
+from flow_atlas.operations import observability
 
 
 def tokenize(text: str) -> list[str]:

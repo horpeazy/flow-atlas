@@ -25,7 +25,7 @@ class ChatWorkflowTest(unittest.TestCase):
         }
         with (
             tempfile.TemporaryDirectory() as root,
-            patch("observability.DB_PATH", Path(root) / "telemetry.sqlite"),
+            patch("flow_atlas.operations.observability.DB_PATH", Path(root) / "telemetry.sqlite"),
             patch.dict("os.environ", {"OPENAI_API_KEY": "test-key", "RAG_EVAL_CAPTURE": "0"}),
             patch("rag_client.active_index", return_value={"collection": "n8n_test", "source_commit": "abc123"}),
             patch("rag_client.initialize_rag_system", return_value=Mock()),
@@ -40,7 +40,7 @@ class ChatWorkflowTest(unittest.TestCase):
     def test_suggestions_are_unique_and_stable_during_session(self):
         with (
             tempfile.TemporaryDirectory() as root,
-            patch("observability.DB_PATH", Path(root) / "telemetry.sqlite"),
+            patch("flow_atlas.operations.observability.DB_PATH", Path(root) / "telemetry.sqlite"),
             patch.dict("os.environ", {"OPENAI_API_KEY": "test-key", "RAG_EVAL_CAPTURE": "0"}),
             patch("rag_client.active_index", return_value={"collection": "n8n_test", "source_commit": "abc123"}),
             patch("rag_client.initialize_rag_system", return_value=Mock()),
@@ -66,7 +66,7 @@ class ChatWorkflowTest(unittest.TestCase):
         backends = {"test": {"name": "test", "path": "/tmp", "collection": "n8n_test"}}
         with (
             tempfile.TemporaryDirectory() as root,
-            patch("observability.DB_PATH", Path(root) / "telemetry.sqlite"),
+            patch("flow_atlas.operations.observability.DB_PATH", Path(root) / "telemetry.sqlite"),
             patch.dict("os.environ", {"OPENAI_API_KEY": "test-key", "RAG_EVAL_CAPTURE": "0",
                                    "CHROMA_DIR": "/tmp", "CHROMA_COLLECTION": "n8n_test"}),
             patch("rag_client.discover_chroma_backends", return_value=backends),
@@ -101,7 +101,7 @@ class ChatWorkflowTest(unittest.TestCase):
         backends = {"test": {"name": "test", "path": "/tmp", "collection": "n8n_test"}}
         with (
             tempfile.TemporaryDirectory() as root,
-            patch("observability.DB_PATH", Path(root) / "telemetry.sqlite"),
+            patch("flow_atlas.operations.observability.DB_PATH", Path(root) / "telemetry.sqlite"),
             patch.dict("os.environ", {"OPENAI_API_KEY": "test-key", "RAG_EVAL_CAPTURE": "1",
                                    "CHROMA_DIR": "/tmp", "CHROMA_COLLECTION": "n8n_test"}),
             patch("rag_client.discover_chroma_backends", return_value=backends),

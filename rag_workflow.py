@@ -9,7 +9,7 @@ from openai import OpenAI
 from pydantic import BaseModel, ConfigDict, StrictBool
 
 import llm_client
-import observability
+from flow_atlas.operations import observability
 import planned_workflow
 import rag_client
 

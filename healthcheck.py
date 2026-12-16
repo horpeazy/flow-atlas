@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from urllib.request import urlopen
 
-from production_guard import load_limits
+from flow_atlas.operations.production_guard import load_limits
 from rag_client import active_index
 
 

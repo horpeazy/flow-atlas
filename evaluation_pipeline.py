@@ -18,7 +18,7 @@ from typing import Any
 from openai import AsyncOpenAI
 
 import llm_client
-import observability
+from flow_atlas.operations import observability
 import rag_client
 import ragas_evaluator
 import rag_workflow

@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, StrictBool
 
-import observability
+from flow_atlas.operations import observability
 import rag_client
 
 

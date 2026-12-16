@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import observability
+from flow_atlas.operations import observability
 import evaluation_pipeline
 
 

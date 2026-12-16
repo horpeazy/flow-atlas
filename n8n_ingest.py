@@ -13,7 +13,7 @@ import chromadb
 from dotenv import load_dotenv
 from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
 from openai import OpenAI
-import observability
+from flow_atlas.operations import observability
 
 load_dotenv()
 

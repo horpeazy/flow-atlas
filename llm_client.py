@@ -2,8 +2,8 @@ import os
 from typing import Dict, List
 from openai import OpenAI
 from dotenv import load_dotenv
-from utils.logger import logger
-import observability
+from flow_atlas.utils.logger import logger
+from flow_atlas.operations import observability
 
 load_dotenv()
 

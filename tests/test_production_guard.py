@@ -5,8 +5,8 @@ import sqlite3
 
 import pytest
 
-import observability
-import production_guard as guard
+from flow_atlas.operations import observability
+from flow_atlas.operations import production_guard as guard
 import rag_client
 
 
