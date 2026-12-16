@@ -106,7 +106,7 @@ def main() -> None:
         if limits is not None:
             rag_client.validate_active_index(manifest, collection)
     except Exception as exc:
-        logger.error("Could not open documentation index: %s", type(exc).__name__)
+        logger.exception("Could not open documentation index")
         st.error("The documentation index is unavailable. Please try again later.")
         st.stop()
 
