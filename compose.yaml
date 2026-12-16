@@ -1,0 +1,35 @@
+name: flow-atlas
+
+services:
+  app:
+    build: .
+    image: flow-atlas-app:local
+    env_file: .env.production
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./chroma_db_n8n:/data/chroma
+      - ./runtime:/data/runtime
+    expose:
+      - "8501"
+    healthcheck:
+      test: ["CMD", "python", "healthcheck.py"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+  edge:
+    image: nginx:1.30.9-alpine3.24
+    env_file: .env.production
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./deploy/certs:/etc/nginx/certs:ro

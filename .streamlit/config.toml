@@ -1,0 +1,16 @@
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#38483E"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#202624"
+linkColor = "#515A55"
+borderColor = "#E5E9E6"
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
+headingFontSizes = ["2.25rem", "1.65rem", "1.35rem"]
+font = "sans-serif"
+headingFont = "sans-serif"

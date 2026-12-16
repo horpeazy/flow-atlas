@@ -1,0 +1,156 @@
+:root {
+  --atlas-ink: #202624;
+  --atlas-muted: #69716d;
+  --atlas-line: #e5e9e6;
+}
+
+html, body, [data-testid="stAppViewContainer"] { background: #fff; }
+
+[data-testid="stSidebar"] {
+  background: #f8faf8;
+  border-right: 1px solid var(--atlas-line);
+}
+
+[data-testid="stMainBlockContainer"] {
+  max-width: 880px;
+  padding-top: 3rem;
+  padding-bottom: 7rem;
+}
+
+.atlas-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--atlas-line);
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.atlas-heading h1 {
+  margin: 0;
+  color: var(--atlas-ink);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  font-weight: 680;
+}
+
+.atlas-heading p {
+  margin: .5rem 0 0;
+  color: var(--atlas-muted);
+  font-size: .91rem;
+  line-height: 1.5;
+}
+
+.atlas-links {
+  display: flex;
+  gap: 1rem;
+  padding-top: .35rem;
+  white-space: nowrap;
+  font-size: .82rem;
+}
+
+.atlas-links a { color: #515a55; text-decoration: none; }
+.atlas-links a:hover { color: var(--atlas-ink); text-decoration: underline; }
+.atlas-links a:focus-visible { outline: 2px solid #46554b; outline-offset: 3px; }
+
+.atlas-suggestion-label {
+  margin: 0 0 .65rem;
+  color: var(--atlas-muted);
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+[data-testid="stButton"] button {
+  min-height: 2.5rem;
+  background: #fff;
+  border: 1px solid var(--atlas-line);
+  color: var(--atlas-ink);
+  font-size: .86rem;
+  font-weight: 450;
+  text-align: left;
+  box-shadow: none;
+}
+
+[data-testid="stButton"] button:hover {
+  border-color: #919b94;
+  background: #fafbfa;
+  color: var(--atlas-ink);
+}
+
+[data-testid="stChatMessage"] {
+  padding: .8rem 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+[data-testid="stChatMessage"]:has(> [data-testid="stChatMessageContent"][aria-label="Chat message from user"]) {
+  width: fit-content;
+  max-width: min(78%, 38rem);
+  margin-left: auto;
+  padding: .7rem .9rem;
+  border: 1px solid var(--atlas-line);
+  border-radius: .9rem;
+  background: #f3f6f4;
+}
+
+[data-testid="stChatMessage"]:has(> [data-testid="stChatMessageContent"][aria-label="Chat message from user"]) [data-testid="stChatMessageAvatarCustom"] {
+  display: none;
+}
+
+[data-testid="stChatMessage"]:has(> [data-testid="stChatMessageContent"][aria-label="Chat message from user"]) [data-testid="stChatMessageContent"] {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+[data-testid="stChatMessage"]:has(> [data-testid="stChatMessageContent"][aria-label="Chat message from assistant"]) {
+  max-width: 100%;
+  margin-right: auto;
+}
+
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] {
+  overflow-wrap: anywhere;
+}
+
+[data-testid="stChatInput"] > div:first-child {
+  background: #f8faf8;
+  border: 1px solid #a7b2aa;
+  border-radius: .75rem;
+  box-shadow: 0 3px 14px rgb(32 38 36 / 7%);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+[data-testid="stChatInput"]:focus-within > div:first-child {
+  border-color: #38483e;
+  box-shadow: 0 0 0 3px rgb(56 72 62 / 15%);
+}
+
+[data-testid="stChatInput"] [data-baseweb="textarea"],
+[data-testid="stChatInput"] [data-baseweb="base-input"] {
+  background: transparent;
+}
+
+[data-testid="stChatInput"] textarea {
+  background: transparent;
+  color: var(--atlas-ink);
+  font-size: .95rem;
+}
+
+[data-testid="stChatInput"] textarea::placeholder { color: #647069; opacity: 1; }
+
+[data-testid="stChatInputSubmitButton"]:not(:disabled) {
+  background: #38483e;
+  color: white;
+}
+
+@media (max-width: 680px) {
+  [data-testid="stMainBlockContainer"] { padding: 1.5rem 1rem 7rem; }
+  .atlas-header { flex-direction: column; gap: .85rem; margin-bottom: 1.5rem; }
+  .atlas-heading h1 { font-size: 1.55rem; }
+  .atlas-links { padding-top: 0; }
+  [data-testid="stChatMessage"]:has(> [data-testid="stChatMessageContent"][aria-label="Chat message from user"]) {
+    max-width: 88%;
+  }
+}

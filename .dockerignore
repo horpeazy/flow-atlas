@@ -1,0 +1,15 @@
+.env
+.env.production
+.env.*.local
+.git
+.pytest_cache
+__pycache__
+*.pyc
+chroma_db_n8n
+runtime
+source
+data_text
+evaluation
+tests
+deploy/certs
+*.log

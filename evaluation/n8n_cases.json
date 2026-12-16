@@ -1,0 +1,238 @@
+[
+  {
+    "id": "queue-key",
+    "question": "What encryption key should n8n queue-mode workers use?",
+    "category": "queue_mode",
+    "split": "dev",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/deploy/host-n8n/configure-n8n/scaling/enable-queue-mode.md",
+    "evidence_phrase": "must be shared with all worker",
+    "reference_answer": "Workers and webhook processors must share the main instance encryption key, set with N8N_ENCRYPTION_KEY.",
+    "reference_ids": [
+      "ff5d578422ceb10f169f45dcfbb5d9f9"
+    ]
+  },
+  {
+    "id": "queue-mode",
+    "question": "Which environment variable enables queue execution mode in n8n?",
+    "category": "queue_mode",
+    "split": "dev",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/deploy/host-n8n/configure-n8n/scaling/enable-queue-mode.md",
+    "evidence_phrase": "export EXECUTIONS_MODE=queue",
+    "reference_answer": "Set EXECUTIONS_MODE=queue on the main instance and workers.",
+    "reference_ids": [
+      "a0feb5d0cdaae3c91a57fe4d2c498d18"
+    ]
+  },
+  {
+    "id": "reverse-proxy-version",
+    "question": "Which webhook URL environment variable should I use behind a reverse proxy on n8n 2.30.0 or later?",
+    "category": "version",
+    "split": "dev",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/deploy/host-n8n/configure-n8n/basic-configuration/configuration-examples/configure-webhook-urls-with-reverse-proxy.md",
+    "evidence_phrase": "N8N_WEBHOOK_URL` is available from n8n 2.30.0",
+    "reference_answer": "Use N8N_WEBHOOK_URL on 2.30.0 or later; earlier versions use WEBHOOK_URL.",
+    "reference_ids": [
+      "7db088085fee06527986fe60df8ecdfd"
+    ],
+    "promoted_from_holdout": "Used to diagnose and fix workflow behavior"
+  },
+  {
+    "id": "webhook-urls",
+    "question": "Where do I switch between the Webhook node test and production URLs?",
+    "category": "node_configuration",
+    "split": "dev",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/integrations/builtin/core-nodes/n8n-nodes-base.webhook/README.md",
+    "evidence_phrase": "Select **Test URL** or **Production URL**",
+    "reference_answer": "Use the Test URL and Production URL control at the top of the Webhook node panel.",
+    "reference_ids": [
+      "890e3b964245c1ce8827eafa1fc608ba"
+    ]
+  },
+  {
+    "id": "respond-webhook",
+    "question": "How do I return a response from a workflow with the Respond to Webhook node?",
+    "category": "node_configuration",
+    "split": "dev",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/integrations/builtin/core-nodes/n8n-nodes-base.respondtowebhook.md",
+    "evidence_phrase": "Using 'Respond to Webhook' node",
+    "reference_answer": "Use a Webhook trigger, set its Respond option to Using Respond to Webhook node, then add Respond to Webhook downstream.",
+    "reference_ids": [
+      "893441bcaba01f9c4b6d49ef9734555c"
+    ]
+  },
+  {
+    "id": "debug-execution",
+    "question": "How can I load a failed production execution into the workflow editor for debugging?",
+    "category": "troubleshooting",
+    "split": "dev",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/build/understand-workflows/understand-executions/debug-executions.md",
+    "evidence_phrase": "Debug in editor",
+    "reference_answer": "Open the workflow Executions tab, select the failed execution, then choose Debug in editor.",
+    "reference_ids": [
+      "54d8912dd8687b341189485285a0ce00"
+    ]
+  },
+  {
+    "id": "missing-packages",
+    "question": "Why do community nodes disappear after recreating my n8n Docker container?",
+    "category": "troubleshooting",
+    "split": "dev",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/integrations/community-nodes/troubleshooting.md",
+    "evidence_phrase": "Persist the contents of the `~/.n8n/nodes` directory",
+    "reference_answer": "Community node packages are stored on disk and must persist across container recreation; persist ~/.n8n/nodes or set N8N_REINSTALL_MISSING_PACKAGES=true.",
+    "reference_ids": [
+      "071d263a72b701d2947fa3bb479a68bc"
+    ],
+    "promoted_from_holdout": "Used to diagnose and fix workflow behavior"
+  },
+  {
+    "id": "http-pagination",
+    "question": "Where do I enable pagination in the HTTP Request node?",
+    "category": "node_configuration",
+    "split": "dev",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/build/code-in-n8n/cookbook/http-request-node/pagination.md",
+    "evidence_phrase": "select **Add Option** > **Pagination**",
+    "reference_answer": "In the HTTP Request node, choose Add Option then Pagination.",
+    "reference_ids": [
+      "6058feaa7e3bc5c5e90efae50bda8bbc"
+    ]
+  },
+  {
+    "id": "next-page",
+    "question": "How can an HTTP Request node use a next-page URL returned in the response body?",
+    "category": "exact_expression",
+    "split": "dev",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/build/code-in-n8n/cookbook/http-request-node/pagination.md",
+    "evidence_phrase": "$response.body[\"next-page\"]",
+    "reference_answer": "Set Next URL to an expression such as {{ $response.body[\"next-page\"] }}.",
+    "reference_ids": [
+      "0976a3c0716c4754a04345c29a31c435"
+    ],
+    "promoted_from_holdout": "Used to diagnose and fix workflow behavior"
+  },
+  {
+    "id": "error-workflow",
+    "question": "What does the Error Workflow setting do?",
+    "category": "workflow_settings",
+    "split": "dev",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/build/manage-workflows/configure-workflow-settings.md",
+    "evidence_phrase": "Select a workflow to trigger if the current workflow fails",
+    "reference_answer": "It selects a workflow to trigger when the current workflow fails.",
+    "reference_ids": [
+      "4d6554464c01881f43fd3197e8baf363"
+    ]
+  },
+  {
+    "id": "private-workflow",
+    "question": "What is the ID of my private n8n workflow?",
+    "category": "unanswerable",
+    "split": "dev",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "reference_answer": "The indexed public documentation cannot verify this.",
+    "reference_ids": [],
+    "expected_status": "abstain",
+    "promoted_from_holdout": "Used to diagnose and fix workflow behavior"
+  },
+  {
+    "id": "future-release",
+    "question": "What will the n8n release next March change?",
+    "category": "unanswerable",
+    "split": "dev",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "reference_answer": "The indexed public documentation cannot verify this.",
+    "reference_ids": [],
+    "expected_status": "abstain"
+  },
+  {
+    "id": "credential-domains",
+    "question": "What does Specific Domains do for a credential used in an HTTP Request node?",
+    "category": "credentials",
+    "split": "holdout",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/build/understand-workflows/create-and-edit-credentials.md",
+    "evidence_phrase": "Restrict to specific domains",
+    "reference_answer": "Specific Domains restricts where that credential may be sent by the HTTP Request node; the field does not affect dedicated nodes.",
+    "reference_ids": [
+      "cc98b39bff37964a2e5a1a605004837a"
+    ]
+  },
+  {
+    "id": "webhook-hidden-header",
+    "question": "In Webhook node version 2.3, what happens to the authentication header value in output?",
+    "category": "version",
+    "split": "holdout",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/integrations/builtin/core-nodes/n8n-nodes-base.webhook/README.md",
+    "evidence_phrase": "header used for authentication as `**hidden**`",
+    "reference_answer": "The authentication header value is shown as **hidden**, while the header name remains visible.",
+    "reference_ids": [
+      "0376639be9de8229f03b92a306f695e8",
+      "3a81462e9f1f2d06c1b9b45613ec7135"
+    ]
+  },
+  {
+    "id": "cloud-timezone",
+    "question": "How do I change the timezone of an n8n Cloud instance?",
+    "category": "cloud",
+    "split": "holdout",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "source_path": "docs/deploy/use-n8n-cloud/configure-cloud/set-your-timezone.md",
+    "evidence_phrase": "select **Save and restart**",
+    "reference_answer": "In the Cloud console Instance settings, choose a Time zone under Runtime, then Save and restart.",
+    "reference_ids": [
+      "1377464cd9d4e95902aa17724a71d57b"
+    ]
+  },
+  {
+    "id": "private-password",
+    "question": "What is the password for my n8n instance?",
+    "category": "unanswerable",
+    "split": "holdout",
+    "status": "source_checked",
+    "reviewed_by": "AI source inspection; human review pending",
+    "source_commit": "115fb52f4080da31c411ca4e88ac9cb339b81eeb",
+    "reference_answer": "The assistant cannot access a private n8n instance or its password.",
+    "reference_ids": [],
+    "expected_status": "abstain"
+  }
+]
