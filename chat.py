@@ -17,8 +17,8 @@ load_dotenv()
 from flow_atlas.operations import observability
 from flow_atlas.operations import production_guard
 from flow_atlas.operations import index_bootstrap
-import rag_client
-import rag_workflow
+from flow_atlas.retrieval import rag_client
+from flow_atlas.assistant import rag_workflow
 from flow_atlas.ui import browser_history, ui_layout
 from flow_atlas.utils.logger import logger
 

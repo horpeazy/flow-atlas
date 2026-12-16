@@ -14,9 +14,7 @@ RUN pip install --no-cache-dir -r requirements-prod.txt \
     && mkdir -p /data/chroma /data/runtime \
     && chown -R appuser:appuser /app /data
 
-COPY --chown=appuser:appuser chat.py rag_client.py rag_workflow.py \
-    planned_workflow.py llm_client.py \
-    retrieval_strategies.py embedding_model_config.py healthcheck.py ./
+COPY --chown=appuser:appuser chat.py healthcheck.py ./
 COPY --chown=appuser:appuser flow_atlas/ ./flow_atlas/
 COPY --chown=appuser:appuser .streamlit/config.toml ./.streamlit/config.toml
 

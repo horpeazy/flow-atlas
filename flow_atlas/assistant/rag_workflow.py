@@ -8,10 +8,10 @@ from typing import Any, Literal
 from openai import OpenAI
 from pydantic import BaseModel, ConfigDict, StrictBool
 
-import llm_client
+from flow_atlas.assistant import llm_client
 from flow_atlas.operations import observability
-import planned_workflow
-import rag_client
+from flow_atlas.assistant import planned_workflow
+from flow_atlas.retrieval import rag_client
 
 
 INSUFFICIENT_EVIDENCE = (

@@ -8,7 +8,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, StrictBool
 
 from flow_atlas.operations import observability
-import rag_client
+from flow_atlas.retrieval import rag_client
 
 
 PLAN_VERSION = "v1"

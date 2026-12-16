@@ -7,7 +7,7 @@ import pytest
 
 from flow_atlas.operations import observability
 from flow_atlas.operations import production_guard as guard
-import rag_client
+from flow_atlas.retrieval import rag_client
 
 
 NOW = datetime(2026, 12, 16, 12, tzinfo=timezone.utc).timestamp()

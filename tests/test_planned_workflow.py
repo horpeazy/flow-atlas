@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-import planned_workflow as workflow
+from flow_atlas.assistant import planned_workflow as workflow
 
 
 COMMIT = "abc123"

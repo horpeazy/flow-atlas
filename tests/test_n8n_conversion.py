@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import chromadb
 import n8n_ingest
-import rag_workflow
+from flow_atlas.assistant import rag_workflow
 from evaluation_pipeline import (record_interaction, record_review_interaction,
                                  purge_review_interaction, run_triage)
 

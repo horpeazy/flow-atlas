@@ -2,8 +2,8 @@ import json
 import unittest
 from unittest.mock import Mock, patch
 
-import rag_workflow
-import rag_client
+from flow_atlas.assistant import rag_workflow
+from flow_atlas.retrieval import rag_client
 
 
 def result(identifier="chunk-1", text="Apollo 11 landed on the Moon."):
@@ -49,15 +49,15 @@ class RagWorkflowTest(unittest.TestCase):
                 outcome[key][0].extend(section[key][0])
             return 1
         with (
-            patch("rag_workflow.route_message", return_value="single_rag"),
-            patch("rag_workflow.rag_client.retrieve_documents", return_value=retrieved) as retrieve,
-            patch("rag_workflow.rag_client.expand_overview_sections", side_effect=expand),
-            patch("rag_workflow.judge_evidence", side_effect=[(False, "Only an overview"),
+            patch("flow_atlas.assistant.rag_workflow.route_message", return_value="single_rag"),
+            patch("flow_atlas.assistant.rag_workflow.rag_client.retrieve_documents", return_value=retrieved) as retrieve,
+            patch("flow_atlas.assistant.rag_workflow.rag_client.expand_overview_sections", side_effect=expand),
+            patch("flow_atlas.assistant.rag_workflow.judge_evidence", side_effect=[(False, "Only an overview"),
                                                                (True, "Actionable steps")]),
-            patch("rag_workflow.rewrite_retry_query") as rewrite,
-            patch("rag_workflow.llm_client.generate_response", return_value="Use the test URL [2]."),
-            patch("rag_workflow.judge_answer", return_value=(True, "")),
-            patch("rag_workflow.OpenAI"),
+            patch("flow_atlas.assistant.rag_workflow.rewrite_retry_query") as rewrite,
+            patch("flow_atlas.assistant.rag_workflow.llm_client.generate_response", return_value="Use the test URL [2]."),
+            patch("flow_atlas.assistant.rag_workflow.judge_answer", return_value=(True, "")),
+            patch("flow_atlas.assistant.rag_workflow.OpenAI"),
         ):
             outcome = rag_workflow.answer_question(Mock(), "How do I troubleshoot a webhook?", "key")
         self.assertEqual(outcome["status"], "answered")
@@ -66,8 +66,8 @@ class RagWorkflowTest(unittest.TestCase):
         rewrite.assert_not_called()
 
     def test_name_question_returns_exact_identity_without_provider_call(self):
-        with (patch("rag_workflow.OpenAI") as openai,
-              patch("rag_workflow.route_message") as route):
+        with (patch("flow_atlas.assistant.rag_workflow.OpenAI") as openai,
+              patch("flow_atlas.assistant.rag_workflow.route_message") as route):
             outcome = rag_workflow.answer_question(Mock(), "What is your name?", "key")
         self.assertEqual(outcome["answer"], "I'm Flow Atlas, your n8n documentation assistant.")
         route.assert_not_called()
@@ -75,10 +75,10 @@ class RagWorkflowTest(unittest.TestCase):
 
     def test_unrelated_factual_question_stays_out_of_scope_without_generation(self):
         with (
-            patch("rag_workflow.route_message", return_value="out_of_scope"),
-            patch("rag_workflow.rag_client.retrieve_documents") as retrieve,
-            patch("rag_workflow.llm_client.generate_conversational_response") as generate,
-            patch("rag_workflow.OpenAI"),
+            patch("flow_atlas.assistant.rag_workflow.route_message", return_value="out_of_scope"),
+            patch("flow_atlas.assistant.rag_workflow.rag_client.retrieve_documents") as retrieve,
+            patch("flow_atlas.assistant.rag_workflow.llm_client.generate_conversational_response") as generate,
+            patch("flow_atlas.assistant.rag_workflow.OpenAI"),
         ):
             outcome = rag_workflow.answer_question(Mock(), "What is HIV?", "key")
         self.assertEqual(outcome["status"], "out_of_scope")
@@ -89,10 +89,10 @@ class RagWorkflowTest(unittest.TestCase):
     def test_planned_route_dispatches_without_single_retrieval(self):
         planned = {"status": "planned_answer", "answer": "Plan [1]"}
         with (
-            patch("rag_workflow.route_message", return_value="planned_rag"),
-            patch("rag_workflow.planned_workflow.answer_planned_question", return_value=planned) as plan,
-            patch("rag_workflow.rag_client.retrieve_documents") as single_retrieve,
-            patch("rag_workflow.OpenAI"),
+            patch("flow_atlas.assistant.rag_workflow.route_message", return_value="planned_rag"),
+            patch("flow_atlas.assistant.rag_workflow.planned_workflow.answer_planned_question", return_value=planned) as plan,
+            patch("flow_atlas.assistant.rag_workflow.rag_client.retrieve_documents") as single_retrieve,
+            patch("flow_atlas.assistant.rag_workflow.OpenAI"),
         ):
             outcome = rag_workflow.answer_question(Mock(), "Design a sales agent", "key")
         self.assertIs(outcome, planned)
@@ -116,10 +116,10 @@ class RagWorkflowTest(unittest.TestCase):
 
     def test_greeting_reports_direct_route_without_retrieval(self):
         with (
-            patch("rag_workflow.route_message", return_value="direct"),
-            patch("rag_workflow.llm_client.generate_conversational_response", return_value="I'm well!"),
-            patch("rag_workflow.rag_client.retrieve_documents") as retrieve,
-            patch("rag_workflow.OpenAI"),
+            patch("flow_atlas.assistant.rag_workflow.route_message", return_value="direct"),
+            patch("flow_atlas.assistant.rag_workflow.llm_client.generate_conversational_response", return_value="I'm well!"),
+            patch("flow_atlas.assistant.rag_workflow.rag_client.retrieve_documents") as retrieve,
+            patch("flow_atlas.assistant.rag_workflow.OpenAI"),
         ):
             outcome = rag_workflow.answer_question(Mock(), "How are you?", "key")
         self.assertEqual(outcome["status"], "direct")
@@ -127,10 +127,10 @@ class RagWorkflowTest(unittest.TestCase):
 
     def test_private_instance_value_abstains_without_retrieval(self):
         with (
-            patch("rag_workflow.route_message", return_value="private"),
-            patch("rag_workflow.rag_client.retrieve_documents") as retrieve,
-            patch("rag_workflow.llm_client.generate_response") as generate,
-            patch("rag_workflow.OpenAI"),
+            patch("flow_atlas.assistant.rag_workflow.route_message", return_value="private"),
+            patch("flow_atlas.assistant.rag_workflow.rag_client.retrieve_documents") as retrieve,
+            patch("flow_atlas.assistant.rag_workflow.llm_client.generate_response") as generate,
+            patch("flow_atlas.assistant.rag_workflow.OpenAI"),
         ):
             outcome = rag_workflow.answer_question(Mock(), "What is my private workflow ID?", "key")
         self.assertEqual(outcome["status"], "private_data_unavailable")
@@ -140,12 +140,12 @@ class RagWorkflowTest(unittest.TestCase):
 
     def test_adequate_evidence_and_answer_pass_without_retries(self):
         with (
-            patch("rag_workflow.route_message", return_value="retrieve"),
-            patch("rag_workflow.rag_client.retrieve_documents", return_value=result()) as retrieve,
-            patch("rag_workflow.llm_client.generate_response", return_value="Apollo 11 landed on the Moon.") as generate,
-            patch("rag_workflow.judge_evidence", return_value=(True, "")),
-            patch("rag_workflow.judge_answer", return_value=(True, "")),
-            patch("rag_workflow.OpenAI"),
+            patch("flow_atlas.assistant.rag_workflow.route_message", return_value="retrieve"),
+            patch("flow_atlas.assistant.rag_workflow.rag_client.retrieve_documents", return_value=result()) as retrieve,
+            patch("flow_atlas.assistant.rag_workflow.llm_client.generate_response", return_value="Apollo 11 landed on the Moon.") as generate,
+            patch("flow_atlas.assistant.rag_workflow.judge_evidence", return_value=(True, "")),
+            patch("flow_atlas.assistant.rag_workflow.judge_answer", return_value=(True, "")),
+            patch("flow_atlas.assistant.rag_workflow.OpenAI"),
         ):
             outcome = rag_workflow.answer_question(Mock(), "Where did Apollo 11 land?", "key")
 
@@ -157,15 +157,15 @@ class RagWorkflowTest(unittest.TestCase):
 
     def test_irrelevant_first_result_retries_with_alternate_hybrid_search(self):
         with (
-            patch("rag_workflow.route_message", return_value="retrieve"),
-            patch("rag_workflow.rag_client.retrieve_documents", side_effect=[
+            patch("flow_atlas.assistant.rag_workflow.route_message", return_value="retrieve"),
+            patch("flow_atlas.assistant.rag_workflow.rag_client.retrieve_documents", side_effect=[
                 result("wrong", "Mars rover"), result("right", "Apollo 11 landed on the Moon."),
             ]) as retrieve,
-            patch("rag_workflow.rewrite_retry_query", return_value="Apollo 11 lunar landing site"),
-            patch("rag_workflow.judge_evidence", side_effect=[(False, "Wrong mission"), (True, "")]),
-            patch("rag_workflow.llm_client.generate_response", return_value="The Moon.") as generate,
-            patch("rag_workflow.judge_answer", return_value=(True, "")),
-            patch("rag_workflow.OpenAI"),
+            patch("flow_atlas.assistant.rag_workflow.rewrite_retry_query", return_value="Apollo 11 lunar landing site"),
+            patch("flow_atlas.assistant.rag_workflow.judge_evidence", side_effect=[(False, "Wrong mission"), (True, "")]),
+            patch("flow_atlas.assistant.rag_workflow.llm_client.generate_response", return_value="The Moon.") as generate,
+            patch("flow_atlas.assistant.rag_workflow.judge_answer", return_value=(True, "")),
+            patch("flow_atlas.assistant.rag_workflow.OpenAI"),
         ):
             outcome = rag_workflow.answer_question(Mock(), "Where did it land?", "key")
 
@@ -179,12 +179,12 @@ class RagWorkflowTest(unittest.TestCase):
     def test_empty_or_still_irrelevant_results_never_generate(self):
         empty = {"ids": [[]], "documents": [[]], "metadatas": [[]]}
         with (
-            patch("rag_workflow.route_message", return_value="retrieve"),
-            patch("rag_workflow.rag_client.retrieve_documents", side_effect=[empty, result("wrong", "Mars rover")]) as retrieve,
-            patch("rag_workflow.rewrite_retry_query", return_value="Apollo 11 landing"),
-            patch("rag_workflow.judge_evidence", return_value=(False, "Unrelated")) as judge,
-            patch("rag_workflow.llm_client.generate_response") as generate,
-            patch("rag_workflow.OpenAI"),
+            patch("flow_atlas.assistant.rag_workflow.route_message", return_value="retrieve"),
+            patch("flow_atlas.assistant.rag_workflow.rag_client.retrieve_documents", side_effect=[empty, result("wrong", "Mars rover")]) as retrieve,
+            patch("flow_atlas.assistant.rag_workflow.rewrite_retry_query", return_value="Apollo 11 landing"),
+            patch("flow_atlas.assistant.rag_workflow.judge_evidence", return_value=(False, "Unrelated")) as judge,
+            patch("flow_atlas.assistant.rag_workflow.llm_client.generate_response") as generate,
+            patch("flow_atlas.assistant.rag_workflow.OpenAI"),
         ):
             outcome = rag_workflow.answer_question(Mock(), "Where did Apollo 11 land?", "key")
 
@@ -196,16 +196,16 @@ class RagWorkflowTest(unittest.TestCase):
 
     def test_failed_answer_is_revised_once_then_accepted(self):
         with (
-            patch("rag_workflow.route_message", return_value="retrieve"),
-            patch("rag_workflow.rag_client.retrieve_documents", return_value=result()),
-            patch("rag_workflow.judge_evidence", return_value=(True, "")),
-            patch("rag_workflow.llm_client.generate_response", side_effect=[
+            patch("flow_atlas.assistant.rag_workflow.route_message", return_value="retrieve"),
+            patch("flow_atlas.assistant.rag_workflow.rag_client.retrieve_documents", return_value=result()),
+            patch("flow_atlas.assistant.rag_workflow.judge_evidence", return_value=(True, "")),
+            patch("flow_atlas.assistant.rag_workflow.llm_client.generate_response", side_effect=[
                 "It landed on Mars.", "It landed on the Moon.",
             ]) as generate,
-            patch("rag_workflow.judge_answer", side_effect=[
+            patch("flow_atlas.assistant.rag_workflow.judge_answer", side_effect=[
                 (False, "Mars is unsupported"), (True, ""),
             ]),
-            patch("rag_workflow.OpenAI"),
+            patch("flow_atlas.assistant.rag_workflow.OpenAI"),
         ):
             outcome = rag_workflow.answer_question(Mock(), "Where did Apollo 11 land?", "key")
 
@@ -215,12 +215,12 @@ class RagWorkflowTest(unittest.TestCase):
 
     def test_second_bad_answer_is_not_shown(self):
         with (
-            patch("rag_workflow.route_message", return_value="retrieve"),
-            patch("rag_workflow.rag_client.retrieve_documents", return_value=result()),
-            patch("rag_workflow.judge_evidence", return_value=(True, "")),
-            patch("rag_workflow.llm_client.generate_response", side_effect=["Mars", "Venus"]) as generate,
-            patch("rag_workflow.judge_answer", return_value=(False, "Unsupported")),
-            patch("rag_workflow.OpenAI"),
+            patch("flow_atlas.assistant.rag_workflow.route_message", return_value="retrieve"),
+            patch("flow_atlas.assistant.rag_workflow.rag_client.retrieve_documents", return_value=result()),
+            patch("flow_atlas.assistant.rag_workflow.judge_evidence", return_value=(True, "")),
+            patch("flow_atlas.assistant.rag_workflow.llm_client.generate_response", side_effect=["Mars", "Venus"]) as generate,
+            patch("flow_atlas.assistant.rag_workflow.judge_answer", return_value=(False, "Unsupported")),
+            patch("flow_atlas.assistant.rag_workflow.OpenAI"),
         ):
             outcome = rag_workflow.answer_question(Mock(), "Where did Apollo 11 land?", "key")
 

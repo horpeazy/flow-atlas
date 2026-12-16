@@ -2,8 +2,8 @@ import json
 import unittest
 from unittest.mock import Mock, patch
 
-import rag_client
-from retrieval_strategies import (
+from flow_atlas.retrieval import rag_client
+from flow_atlas.retrieval.retrieval_strategies import (
     LexicalIndex, reciprocal_rank_fusion, rerank_candidates, rewrite_query,
 )
 
@@ -54,7 +54,7 @@ class RetrievalStrategiesTest(unittest.TestCase):
         model = Mock()
         model.rank.return_value = [{"corpus_id": 1, "score": 0.9},
                                    {"corpus_id": 0, "score": 0.1}]
-        with patch("retrieval_strategies._reranker", model):
+        with patch("flow_atlas.retrieval.retrieval_strategies._reranker", model):
             ranked = rerank_candidates(Mock(), "Question", candidates)
         self.assertEqual([item["id"] for item in ranked], ["b", "a"])
         model.rank.assert_called_once()
@@ -70,10 +70,10 @@ class RetrievalStrategiesTest(unittest.TestCase):
         }
         embedding = Mock(data=[Mock(embedding=[0.1, 0.2])])
         with (
-            patch("rag_client.OpenAI") as openai,
-            patch("rag_client.rewrite_query") as rewrite,
-            patch("rag_client.lexical_index_for") as lexical,
-            patch("rag_client.rerank_candidates") as rerank,
+            patch("flow_atlas.retrieval.rag_client.OpenAI") as openai,
+            patch("flow_atlas.retrieval.rag_client.rewrite_query") as rewrite,
+            patch("flow_atlas.retrieval.rag_client.lexical_index_for") as lexical,
+            patch("flow_atlas.retrieval.rag_client.rerank_candidates") as rerank,
         ):
             openai.return_value.embeddings.create.return_value = embedding
             lexical.return_value.search.return_value = [row("b", "shared text"), row("c", "exact text")]
@@ -95,8 +95,8 @@ class RetrievalStrategiesTest(unittest.TestCase):
         collection.query.return_value = {
             "ids": [["a"]], "documents": [["text"]], "metadatas": [[{}]]
         }
-        with patch("rag_client.OpenAI") as openai, patch(
-            "rag_client.rewrite_query", side_effect=RuntimeError("down")
+        with patch("flow_atlas.retrieval.rag_client.OpenAI") as openai, patch(
+            "flow_atlas.retrieval.rag_client.rewrite_query", side_effect=RuntimeError("down")
         ):
             openai.return_value.embeddings.create.return_value.data = [
                 Mock(embedding=[0.1, 0.2])
@@ -114,10 +114,10 @@ class RetrievalStrategiesTest(unittest.TestCase):
             "ids": [["a"]], "documents": [["text"]], "metadatas": [[{}]]
         }
         with (
-            patch("rag_client.OpenAI") as openai,
-            patch("rag_client.rewrite_query") as rewrite,
-            patch("rag_client.lexical_index_for") as lexical,
-            patch("rag_client.rerank_candidates", side_effect=lambda _client, _q, rows: rows),
+            patch("flow_atlas.retrieval.rag_client.OpenAI") as openai,
+            patch("flow_atlas.retrieval.rag_client.rewrite_query") as rewrite,
+            patch("flow_atlas.retrieval.rag_client.lexical_index_for") as lexical,
+            patch("flow_atlas.retrieval.rag_client.rerank_candidates", side_effect=lambda _client, _q, rows: rows),
         ):
             openai.return_value.embeddings.create.return_value.data = [Mock(embedding=[0.1])]
             lexical.return_value.search.return_value = []

@@ -17,11 +17,11 @@ from typing import Any
 
 from openai import AsyncOpenAI
 
-import llm_client
+from flow_atlas.assistant import llm_client
 from flow_atlas.operations import observability
-import rag_client
+from flow_atlas.retrieval import rag_client
 import ragas_evaluator
-import rag_workflow
+from flow_atlas.assistant import rag_workflow
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:

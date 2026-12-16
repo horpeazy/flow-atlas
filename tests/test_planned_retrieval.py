@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-import rag_client
+from flow_atlas.retrieval import rag_client
 
 
 def _row(identifier: str, path: str, text: str) -> dict:
@@ -30,8 +30,8 @@ def test_planned_retrieval_batches_embeddings_and_diversifies_pages():
     client.embeddings.create.return_value.data = [SimpleNamespace(index=0, embedding=[0.1, 0.2])]
     lexical = Mock()
     lexical.search.return_value = []
-    with (patch("rag_client.OpenAI", return_value=client),
-          patch("rag_client.lexical_index_for", return_value=lexical)):
+    with (patch("flow_atlas.retrieval.rag_client.OpenAI", return_value=client),
+          patch("flow_atlas.retrieval.rag_client.lexical_index_for", return_value=lexical)):
         results = rag_client.retrieve_plan_candidates(
             collection, ["How can an agent update CRM contacts?"], api_key="key",
             selected_count=2,

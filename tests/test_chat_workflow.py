@@ -27,9 +27,9 @@ class ChatWorkflowTest(unittest.TestCase):
             tempfile.TemporaryDirectory() as root,
             patch("flow_atlas.operations.observability.DB_PATH", Path(root) / "telemetry.sqlite"),
             patch.dict("os.environ", {"OPENAI_API_KEY": "test-key", "RAG_EVAL_CAPTURE": "0"}),
-            patch("rag_client.active_index", return_value={"collection": "n8n_test", "source_commit": "abc123"}),
-            patch("rag_client.initialize_rag_system", return_value=Mock()),
-            patch("rag_workflow.answer_question", return_value=outcome) as workflow,
+            patch("flow_atlas.retrieval.rag_client.active_index", return_value={"collection": "n8n_test", "source_commit": "abc123"}),
+            patch("flow_atlas.retrieval.rag_client.initialize_rag_system", return_value=Mock()),
+            patch("flow_atlas.assistant.rag_workflow.answer_question", return_value=outcome) as workflow,
         ):
             app = AppTest.from_file(str(CHAT_SCRIPT)).run(timeout=10)
             suggestion = app.button[0].label
@@ -42,8 +42,8 @@ class ChatWorkflowTest(unittest.TestCase):
             tempfile.TemporaryDirectory() as root,
             patch("flow_atlas.operations.observability.DB_PATH", Path(root) / "telemetry.sqlite"),
             patch.dict("os.environ", {"OPENAI_API_KEY": "test-key", "RAG_EVAL_CAPTURE": "0"}),
-            patch("rag_client.active_index", return_value={"collection": "n8n_test", "source_commit": "abc123"}),
-            patch("rag_client.initialize_rag_system", return_value=Mock()),
+            patch("flow_atlas.retrieval.rag_client.active_index", return_value={"collection": "n8n_test", "source_commit": "abc123"}),
+            patch("flow_atlas.retrieval.rag_client.initialize_rag_system", return_value=Mock()),
         ):
             app = AppTest.from_file(str(CHAT_SCRIPT)).run(timeout=10)
             initial = [button.label for button in app.button]
@@ -69,10 +69,10 @@ class ChatWorkflowTest(unittest.TestCase):
             patch("flow_atlas.operations.observability.DB_PATH", Path(root) / "telemetry.sqlite"),
             patch.dict("os.environ", {"OPENAI_API_KEY": "test-key", "RAG_EVAL_CAPTURE": "0",
                                    "CHROMA_DIR": "/tmp", "CHROMA_COLLECTION": "n8n_test"}),
-            patch("rag_client.discover_chroma_backends", return_value=backends),
-            patch("rag_client.active_index", return_value={"collection": "n8n_test", "source_commit": "abc123"}),
-            patch("rag_client.initialize_rag_system", return_value=Mock()),
-            patch("rag_workflow.answer_question", return_value=outcome),
+            patch("flow_atlas.retrieval.rag_client.discover_chroma_backends", return_value=backends),
+            patch("flow_atlas.retrieval.rag_client.active_index", return_value={"collection": "n8n_test", "source_commit": "abc123"}),
+            patch("flow_atlas.retrieval.rag_client.initialize_rag_system", return_value=Mock()),
+            patch("flow_atlas.assistant.rag_workflow.answer_question", return_value=outcome),
             patch("ragas_evaluator.evaluate_response_quality", return_value={
                 "context_relevance": 0.9, "answer_relevancy": 0.8, "faithfulness": 1.0,
             }) as evaluate,
@@ -104,10 +104,10 @@ class ChatWorkflowTest(unittest.TestCase):
             patch("flow_atlas.operations.observability.DB_PATH", Path(root) / "telemetry.sqlite"),
             patch.dict("os.environ", {"OPENAI_API_KEY": "test-key", "RAG_EVAL_CAPTURE": "1",
                                    "CHROMA_DIR": "/tmp", "CHROMA_COLLECTION": "n8n_test"}),
-            patch("rag_client.discover_chroma_backends", return_value=backends),
-            patch("rag_client.active_index", return_value={"collection": "n8n_test", "source_commit": "abc123"}),
-            patch("rag_client.initialize_rag_system", return_value=Mock()),
-            patch("rag_workflow.answer_question", return_value=outcome) as workflow,
+            patch("flow_atlas.retrieval.rag_client.discover_chroma_backends", return_value=backends),
+            patch("flow_atlas.retrieval.rag_client.active_index", return_value={"collection": "n8n_test", "source_commit": "abc123"}),
+            patch("flow_atlas.retrieval.rag_client.initialize_rag_system", return_value=Mock()),
+            patch("flow_atlas.assistant.rag_workflow.answer_question", return_value=outcome) as workflow,
             patch("evaluation_pipeline.record_interaction") as record,
             patch("ragas_evaluator.evaluate_response_quality") as evaluate,
         ):

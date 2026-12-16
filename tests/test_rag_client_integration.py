@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 
 import chromadb
 
-import rag_client
+from flow_atlas.retrieval import rag_client
 
 
 class RagClientIntegrationTest(unittest.TestCase):
@@ -40,8 +40,8 @@ class RagClientIntegrationTest(unittest.TestCase):
         embedding_response = Mock()
         embedding_response.data = [Mock(embedding=[0.1, 0.2])]
 
-        with patch("rag_client.OpenAI") as openai, patch.dict(
-            "rag_client.os.environ", {"OPENAI_API_KEY": "stale-key"}
+        with patch("flow_atlas.retrieval.rag_client.OpenAI") as openai, patch.dict(
+            "flow_atlas.retrieval.rag_client.os.environ", {"OPENAI_API_KEY": "stale-key"}
         ):
             openai.return_value.embeddings.create.return_value = embedding_response
             result = rag_client.retrieve_documents(
@@ -64,7 +64,7 @@ class RagClientIntegrationTest(unittest.TestCase):
         collection = Mock()
         collection.metadata = {"embedding_model": "text-embedding-3-large"}
         collection.query.return_value = {"ids": [[]], "documents": [[]], "metadatas": [[]]}
-        with patch("rag_client.OpenAI") as openai:
+        with patch("flow_atlas.retrieval.rag_client.OpenAI") as openai:
             openai.return_value.embeddings.create.return_value.data = [Mock(embedding=[0.1])]
             rag_client.retrieve_documents(collection, "webhook", api_key="key")
         self.assertEqual(
@@ -81,7 +81,7 @@ class RagClientIntegrationTest(unittest.TestCase):
             }}
         }
         collection.query.return_value = {"ids": [[]], "documents": [[]], "metadatas": [[]]}
-        with patch("rag_client.OpenAI") as openai:
+        with patch("flow_atlas.retrieval.rag_client.OpenAI") as openai:
             openai.return_value.embeddings.create.return_value.data = [Mock(embedding=[0.1])]
             rag_client.retrieve_documents(collection, "webhook", api_key="key")
         self.assertEqual(
@@ -91,7 +91,7 @@ class RagClientIntegrationTest(unittest.TestCase):
 
     def test_retrieval_rejects_collection_with_unknown_model(self):
         collection = Mock(metadata=None, configuration_json={})
-        with patch("rag_client.OpenAI") as openai:
+        with patch("flow_atlas.retrieval.rag_client.OpenAI") as openai:
             with self.assertRaisesRegex(ValueError, "embedding model"):
                 rag_client.retrieve_documents(collection, "webhook", api_key="key")
         openai.return_value.embeddings.create.assert_not_called()
@@ -103,14 +103,14 @@ class RagClientIntegrationTest(unittest.TestCase):
                 "model_name": "text-embedding-3-small"
             }}},
         )
-        with patch("rag_client.OpenAI") as openai:
+        with patch("flow_atlas.retrieval.rag_client.OpenAI") as openai:
             with self.assertRaisesRegex(ValueError, "conflicts"):
                 rag_client.retrieve_documents(collection, "webhook", api_key="key")
         openai.return_value.embeddings.create.assert_not_called()
 
     def test_retrieval_error_propagates(self):
         collection = Mock(metadata={"embedding_model": "text-embedding-3-small"})
-        with patch("rag_client.OpenAI", side_effect=RuntimeError("API unavailable")):
+        with patch("flow_atlas.retrieval.rag_client.OpenAI", side_effect=RuntimeError("API unavailable")):
             with self.assertRaisesRegex(RuntimeError, "API unavailable"):
                 rag_client.retrieve_documents(collection, "webhook", api_key="key")
 
@@ -121,7 +121,7 @@ class RagClientIntegrationTest(unittest.TestCase):
                 "n8n_docs_test"
             )
             collection.add(ids=["one"], documents=["Webhook"], embeddings=[[0.1, 0.2]])
-            with patch("rag_client.Path", return_value=Path(root)):
+            with patch("flow_atlas.retrieval.rag_client.Path", return_value=Path(root)):
                 backends = rag_client.discover_chroma_backends()
 
         backend = backends["chroma_db_n8n:n8n_docs_test"]

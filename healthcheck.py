@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 from flow_atlas.operations.production_guard import load_limits
-from rag_client import active_index
+from flow_atlas.retrieval.rag_client import active_index
 
 
 def main() -> None:

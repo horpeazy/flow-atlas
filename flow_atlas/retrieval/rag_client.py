@@ -7,8 +7,8 @@ import os
 import json
 import re
 from flow_atlas.operations import observability
-from embedding_model_config import collection_embedding_model
-from retrieval_strategies import (
+from flow_atlas.retrieval.embedding_model_config import collection_embedding_model
+from flow_atlas.retrieval.retrieval_strategies import (
     chroma_result,
     lexical_index_for,
     reciprocal_rank_fusion,
