@@ -19,8 +19,7 @@ import production_guard
 import index_bootstrap
 import rag_client
 import rag_workflow
-import browser_history
-import ui_layout
+from flow_atlas.ui import browser_history, ui_layout
 from utils.logger import logger
 
 st.set_page_config(page_title="Flow Atlas · n8n docs", page_icon="🧭", layout="centered")

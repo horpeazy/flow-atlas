@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import browser_history
+from flow_atlas.ui import browser_history
 
 
 class BrowserHistoryTest(unittest.TestCase):
