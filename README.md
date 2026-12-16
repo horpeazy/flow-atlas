@@ -2,7 +2,9 @@
 
 **A documentation-grounded assistant for n8n operations.** Ask about setup, nodes, integrations, troubleshooting, or a multi-step workflow design. Flow Atlas retrieves from a pinned copy of the official n8n docs, cites the source pages it used, and declines to invent steps when evidence is missing.
 
-This is an independent portfolio project. It is not affiliated with or endorsed by n8n. See the [free Streamlit Community Cloud demo guide](docs/streamlit-community-cloud.md) or the [single-instance production runbook](docs/production-runbook.md). A hosted deployment is not claimed here until its public URL is verified.
+**[Try the live demo](https://flow-atlas.streamlit.app/)** · [Deployment notes](docs/streamlit-community-cloud.md)
+
+This is an independent portfolio project. It is not affiliated with or endorsed by n8n. The public demo runs on Streamlit Community Cloud with a temporary, quota-limited model credential; see the [demo limits](docs/streamlit-community-cloud.md#demo-limits). The [single-instance production runbook](docs/production-runbook.md) describes a deployment with persistent storage.
 
 ## What it does
 

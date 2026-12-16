@@ -1,12 +1,12 @@
 # Streamlit Community Cloud demo
 
-Flow Atlas can run from the public GitHub repository without a credit card for hosting. Select `chat.py` as the entrypoint and Python 3.12. The app downloads a checksum-verified, 160 MB archive of the pinned n8n index from the [GitHub release](https://github.com/horpeazy/flow-atlas/releases/tag/n8n-index-115fb52-v1) when the host starts without a local index. The extracted index is 326 MB. Its manifest is validated against the Chroma collection before answering.
+The [live demo](https://flow-atlas.streamlit.app/) runs from the public GitHub repository without a credit card for hosting. Select `chat.py` as the entrypoint and Python 3.12. The app downloads a checksum-verified, 160 MB archive of the pinned n8n index from the [GitHub release](https://github.com/horpeazy/flow-atlas/releases/tag/n8n-index-115fb52-v1) when the host starts without a local index. The extracted index is 326 MB. Its manifest is validated against the Chroma collection before answering.
 
 ## Deploy
 
 1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) with the GitHub account that owns `horpeazy/flow-atlas`.
 2. Create an app from repository `horpeazy/flow-atlas`, branch `main`, entrypoint `chat.py`, and Python 3.12.
-3. In the app's **Advanced settings → Secrets**, set the following root-level TOML values. Use a real OpenAI API key and a newly generated random secret. Do not commit either value.
+3. In the app's **Advanced settings → Secrets**, set the following root-level TOML values. Use your own OpenAI API key and a newly generated random secret. Do not commit either value. An OpenAI-compatible proxy key also needs its matching HTTPS `OPENAI_BASE_URL`; the temporary live demo uses Vocareum's course proxy.
 
 ```toml
 APP_ENV = "community_cloud"
@@ -15,15 +15,15 @@ PROD_CLIENT_KEY_SECRET = "RANDOM_STRING_AT_LEAST_32_CHARACTERS"
 CHAT_MODEL = "gpt-4.1-mini"
 RAG_EVAL_CAPTURE = "0"
 PROD_REQUESTS_PER_MINUTE = "6"
-PROD_REQUESTS_PER_DAY = "50"
+PROD_REQUESTS_PER_DAY = "10"
 PROD_CLIENT_REQUESTS_PER_MINUTE = "3"
-PROD_CLIENT_REQUESTS_PER_DAY = "20"
+PROD_CLIENT_REQUESTS_PER_DAY = "5"
 PROD_CONCURRENT_REQUESTS = "2"
-PROD_DAILY_BUDGET_USD = "1"
+PROD_DAILY_BUDGET_USD = "0.50"
 PROD_REQUEST_RESERVATION_USD = "0.05"
 ```
 
-Generate the random string locally with `openssl rand -hex 32`. Set a provider-side spending limit for the OpenAI key as a separate cost control. OpenAI API usage is not included in free Streamlit hosting.
+Generate the random string locally with `openssl rand -hex 32`. Set a provider-side spending limit for the model key as a separate cost control. Model API usage is not included in free Streamlit hosting. The live demo currently uses a course-funded Vocareum key with a limited budget; replace it with a personally controlled credential for long-term availability.
 
 4. Deploy and wait for the first index download. The first start may be slower than later visits.
 5. Open the public URL. Ask `What is your name?`, an n8n documentation question, and a multi-step workflow design question. Confirm the documentation answers show source citations. Test feedback and inspect the Streamlit logs for errors.
