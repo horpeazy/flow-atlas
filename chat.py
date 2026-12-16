@@ -16,6 +16,7 @@ load_dotenv()
 
 import observability
 import production_guard
+import index_bootstrap
 import rag_client
 import rag_workflow
 import browser_history
@@ -97,6 +98,9 @@ def main() -> None:
 
     chroma_dir = os.getenv("CHROMA_DIR", "./chroma_db_n8n")
     try:
+        if os.getenv("APP_ENV") == "community_cloud":
+            with st.spinner("Preparing the documentation index..."):
+                index_bootstrap.install_index(Path(chroma_dir), Path("deploy/index-artifact.json"))
         manifest = rag_client.active_index(chroma_dir)
         collection = rag_client.initialize_rag_system(chroma_dir, manifest["collection"])
         if limits is not None:
@@ -158,7 +162,9 @@ def main() -> None:
     admitted = False
     try:
         if limits is not None:
-            client_key = production_guard.client_fingerprint(st.context.headers)
+            client_key = (production_guard.session_fingerprint(st.session_state.session_id)
+                          if os.getenv("APP_ENV") == "community_cloud"
+                          else production_guard.client_fingerprint(st.context.headers))
             production_guard.admit_request(observability.DB_PATH, request_id, limits,
                                            client_key)
             admitted = True

@@ -1,0 +1,9 @@
+-r requirements.txt
+langchain-openai==1.1.13
+langchain-google-vertexai==3.2.3
+langchain-community==0.4.2
+ragas==0.4.4
+pandas==2.3.3
+langchain-text-splitters==1.2.0
+sentence-transformers==5.7.0
+pytest==9.2.0

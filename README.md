@@ -2,7 +2,7 @@
 
 **A documentation-grounded assistant for n8n operations.** Ask about setup, nodes, integrations, troubleshooting, or a multi-step workflow design. Flow Atlas retrieves from a pinned copy of the official n8n docs, cites the source pages it used, and declines to invent steps when evidence is missing.
 
-This is an independent portfolio project. It is not affiliated with or endorsed by n8n. The app is currently a local demo; the [production runbook](docs/production-runbook.md) and [Oracle Always Free guide](docs/oracle-always-free.md) describe a single-instance deployment, but this README does not claim a hosted service is live.
+This is an independent portfolio project. It is not affiliated with or endorsed by n8n. See the [free Streamlit Community Cloud demo guide](docs/streamlit-community-cloud.md) or the [single-instance production runbook](docs/production-runbook.md). A hosted deployment is not claimed here until its public URL is verified.
 
 ## What it does
 
@@ -43,7 +43,7 @@ The active index is built from n8n documentation commit `115fb52f4080da31c411ca4
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 cp .env.example .env
 ```
 
@@ -88,7 +88,7 @@ python observability.py --days 7
 python evaluation_pipeline.py triage
 ```
 
-The report includes outcome counts, error and abstention rates, p50/p95 latency, route and stage metrics, provider-reported input/output tokens, estimated cost, and incomplete-cost flags. Raw questions, answers, passages, and secrets are not stored in the operational database. Browser-local saved chats can be deleted in the sidebar; anyone sharing that browser profile can see them. See the [evaluation guide](evaluation/README.md) for review-data retention and the [production runbook](docs/production-runbook.md) for deployment, limits, backups, and monitoring.
+The report includes outcome counts, error and abstention rates, p50/p95 latency, route and stage metrics, provider-reported input/output tokens, estimated cost, and incomplete-cost flags. Raw questions, answers, passages, and secrets are not stored in the operational database. Browser-local saved chats can be deleted in the sidebar; anyone sharing that browser profile can see them. See the [evaluation guide](evaluation/README.md) for review-data retention and the [production runbook](docs/production-runbook.md) for deployment, limits, backups, and monitoring. Community Cloud telemetry is temporary; see its [demo limits](docs/streamlit-community-cloud.md#demo-limits).
 
 ## Limits and provenance
 
@@ -96,4 +96,4 @@ The report includes outcome counts, error and abstention rates, p50/p95 latency,
 - The indexed source contains external GitBook includes that ingestion removes. The assistant must abstain if an answer depends solely on one of those includes.
 - Product-version and Cloud versus self-hosted applicability are not always explicit in the docs. The app asks for context or states assumptions, but this still needs broader evaluation.
 - Model-based evidence and answer checks reduce some errors; they do not prove every generated claim correct.
-- This project was adapted from the [Udacity CD13318 RAG exercise](https://github.com/udacity/cd13318-exercises-project). The upstream repository carries its [own license](https://github.com/udacity/cd13318-exercises-project/blob/main/LICENSE.md). The n8n source documentation has a [separate license](https://github.com/n8n-io/n8n-docs/blob/115fb52f4080da31c411ca4e88ac9cb339b81eeb/LICENSE.md); its source and generated index are not included here.
+- This project was adapted from the [Udacity CD13318 RAG exercise](https://github.com/udacity/cd13318-exercises-project). The upstream repository carries its [own license](https://github.com/udacity/cd13318-exercises-project/blob/main/LICENSE.md). The n8n source documentation has a [separate license](https://github.com/n8n-io/n8n-docs/blob/115fb52f4080da31c411ca4e88ac9cb339b81eeb/LICENSE.md). The source tree is not committed; the generated index is distributed as a separately attributed release asset for the demo.

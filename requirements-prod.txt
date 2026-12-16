@@ -1,7 +1,1 @@
-bm25s==0.3.17
-chromadb==1.5.7
-openai==2.31.0
-pillow==13.0.0
-pydantic==2.13.4
-python-dotenv==1.2.2
-streamlit==1.68.0
+-r requirements.txt

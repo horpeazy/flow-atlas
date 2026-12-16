@@ -60,17 +60,18 @@ def _positive_float(name: str, default: str) -> float:
 def load_limits() -> Limits | None:
     """Local mode stays unchanged; production requires explicit public settings."""
     environment = os.getenv("APP_ENV", "development")
-    if environment not in {"development", "production"}:
-        raise ProductionConfigError("APP_ENV must be development or production")
+    if environment not in {"development", "production", "community_cloud"}:
+        raise ProductionConfigError("APP_ENV must be development, production, or community_cloud")
     if environment == "development":
         return None
-    base_url = os.getenv("PUBLIC_BASE_URL", "")
-    parsed = urlsplit(base_url)
-    if (parsed.scheme != "https" or not parsed.hostname or parsed.username
-            or parsed.password or parsed.path not in {"", "/"} or parsed.query or parsed.fragment):
-        raise ProductionConfigError("PUBLIC_BASE_URL must be an HTTPS origin")
-    if parsed.hostname != os.getenv("PUBLIC_DOMAIN", "").lower():
-        raise ProductionConfigError("PUBLIC_DOMAIN must match PUBLIC_BASE_URL")
+    if environment == "production":
+        base_url = os.getenv("PUBLIC_BASE_URL", "")
+        parsed = urlsplit(base_url)
+        if (parsed.scheme != "https" or not parsed.hostname or parsed.username
+                or parsed.password or parsed.path not in {"", "/"} or parsed.query or parsed.fragment):
+            raise ProductionConfigError("PUBLIC_BASE_URL must be an HTTPS origin")
+        if parsed.hostname != os.getenv("PUBLIC_DOMAIN", "").lower():
+            raise ProductionConfigError("PUBLIC_DOMAIN must match PUBLIC_BASE_URL")
     if not os.getenv("OPENAI_API_KEY"):
         raise ProductionConfigError("OPENAI_API_KEY is required")
     if len(os.getenv("PROD_CLIENT_KEY_SECRET", "")) < 32:
@@ -103,6 +104,14 @@ def client_fingerprint(headers) -> str:
         raise AdmissionDenied("access_denied", "The service is unavailable.") from exc
     secret = os.environ["PROD_CLIENT_KEY_SECRET"].encode()
     return hmac.new(secret, packed, hashlib.sha256).hexdigest()
+
+
+def session_fingerprint(session_id: str) -> str:
+    """Best-effort demo quota key; a new browser session gets a new key."""
+    if not session_id:
+        raise AdmissionDenied("access_denied", "The service is unavailable.")
+    secret = os.environ["PROD_CLIENT_KEY_SECRET"].encode()
+    return hmac.new(secret, session_id.encode(), hashlib.sha256).hexdigest()
 
 
 def _connect(path: Path) -> sqlite3.Connection:

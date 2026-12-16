@@ -56,6 +56,20 @@ def test_client_fingerprint_requires_proxy_header_and_does_not_store_ip(monkeypa
     assert fingerprint == guard.client_fingerprint({"X-Verified-Client-IP": "192.0.2.10"})
 
 
+def test_community_cloud_uses_session_key_without_proxy_header(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "community_cloud")
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+    monkeypatch.setenv("PROD_CLIENT_KEY_SECRET", "x" * 40)
+    monkeypatch.setenv("RAG_EVAL_CAPTURE", "0")
+    monkeypatch.delenv("PUBLIC_BASE_URL", raising=False)
+    monkeypatch.delenv("PUBLIC_DOMAIN", raising=False)
+    assert guard.load_limits() is not None
+    fingerprint = guard.session_fingerprint("session-1")
+    assert fingerprint == guard.session_fingerprint("session-1")
+    assert fingerprint != guard.session_fingerprint("session-2")
+    assert "session-1" not in fingerprint
+
+
 def test_admission_enforces_concurrency_and_releases_slot(tmp_path):
     path = tmp_path / "events.sqlite"
     limits = _limits(concurrent=1)
