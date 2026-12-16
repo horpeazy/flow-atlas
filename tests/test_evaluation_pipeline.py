@@ -5,7 +5,7 @@ from argparse import Namespace
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
-import evaluation_pipeline as evaluation
+from flow_atlas.evaluation import evaluation_pipeline as evaluation
 
 
 class EvaluationPipelineTest(unittest.TestCase):
@@ -120,12 +120,12 @@ class EvaluationPipelineTest(unittest.TestCase):
             },
         }
         with (
-            patch("evaluation_pipeline.rag_workflow.answer_question", return_value=guarded),
-            patch("evaluation_pipeline.score_ragas_retrieval", return_value={}),
-            patch("evaluation_pipeline.ragas_evaluator.evaluate_response_quality", return_value={
+            patch("flow_atlas.evaluation.evaluation_pipeline.rag_workflow.answer_question", return_value=guarded),
+            patch("flow_atlas.evaluation.evaluation_pipeline.score_ragas_retrieval", return_value={}),
+            patch("flow_atlas.evaluation.evaluation_pipeline.ragas_evaluator.evaluate_response_quality", return_value={
                 "answer_relevancy": 0.9, "faithfulness": 1.0,
             }),
-            patch("evaluation_pipeline.llm_client.generate_response") as raw_generate,
+            patch("flow_atlas.evaluation.evaluation_pipeline.llm_client.generate_response") as raw_generate,
         ):
             row = evaluation.evaluate_case(case, Mock(), "key", generate=True, guarded=True)
         self.assertEqual(row["scores"]["recall_at_k"], 1.0)
@@ -149,9 +149,9 @@ class EvaluationPipelineTest(unittest.TestCase):
             },
         }
         with (
-            patch("evaluation_pipeline.rag_workflow.answer_question", return_value=guarded),
-            patch("evaluation_pipeline.score_ragas_retrieval", return_value={}),
-            patch("evaluation_pipeline.ragas_evaluator.evaluate_response_quality") as judge,
+            patch("flow_atlas.evaluation.evaluation_pipeline.rag_workflow.answer_question", return_value=guarded),
+            patch("flow_atlas.evaluation.evaluation_pipeline.score_ragas_retrieval", return_value={}),
+            patch("flow_atlas.evaluation.evaluation_pipeline.ragas_evaluator.evaluate_response_quality") as judge,
         ):
             row = evaluation.evaluate_case(case, Mock(), "key", generate=True, guarded=True)
         self.assertEqual(row["scores"]["answer_guard_pass"], 0.0)

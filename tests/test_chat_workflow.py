@@ -73,7 +73,7 @@ class ChatWorkflowTest(unittest.TestCase):
             patch("flow_atlas.retrieval.rag_client.active_index", return_value={"collection": "n8n_test", "source_commit": "abc123"}),
             patch("flow_atlas.retrieval.rag_client.initialize_rag_system", return_value=Mock()),
             patch("flow_atlas.assistant.rag_workflow.answer_question", return_value=outcome),
-            patch("ragas_evaluator.evaluate_response_quality", return_value={
+            patch("flow_atlas.evaluation.ragas_evaluator.evaluate_response_quality", return_value={
                 "context_relevance": 0.9, "answer_relevancy": 0.8, "faithfulness": 1.0,
             }) as evaluate,
         ):
@@ -108,8 +108,8 @@ class ChatWorkflowTest(unittest.TestCase):
             patch("flow_atlas.retrieval.rag_client.active_index", return_value={"collection": "n8n_test", "source_commit": "abc123"}),
             patch("flow_atlas.retrieval.rag_client.initialize_rag_system", return_value=Mock()),
             patch("flow_atlas.assistant.rag_workflow.answer_question", return_value=outcome) as workflow,
-            patch("evaluation_pipeline.record_interaction") as record,
-            patch("ragas_evaluator.evaluate_response_quality") as evaluate,
+            patch("flow_atlas.evaluation.evaluation_pipeline.record_interaction") as record,
+            patch("flow_atlas.evaluation.ragas_evaluator.evaluate_response_quality") as evaluate,
         ):
             app = AppTest.from_file(str(CHAT_SCRIPT)).run(timeout=10)
             app.chat_input[0].set_value("How do I fix this webhook?").run(timeout=10)

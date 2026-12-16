@@ -9,7 +9,6 @@ chroma_db_n8n
 runtime
 source
 data_text
-evaluation
 tests
 deploy/certs
 *.log

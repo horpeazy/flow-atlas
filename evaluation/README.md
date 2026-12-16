@@ -5,9 +5,9 @@
 Build the index first (see the project README), then run comparable retrieval experiments:
 
 ```bash
-python evaluation_pipeline.py benchmark --strategy semantic --split dev --cases evaluation/n8n_cases.json --output evaluation/results/n8n-semantic-dev.json
-python evaluation_pipeline.py benchmark --strategy hybrid --split dev --cases evaluation/n8n_cases.json --output evaluation/results/n8n-hybrid-dev.json
-python evaluation_pipeline.py benchmark --strategy rerank --split dev --cases evaluation/n8n_cases.json --output evaluation/results/n8n-rerank-dev.json
+python -m flow_atlas.evaluation.evaluation_pipeline benchmark --strategy semantic --split dev --cases evaluation/n8n_cases.json --output evaluation/results/n8n-semantic-dev.json
+python -m flow_atlas.evaluation.evaluation_pipeline benchmark --strategy hybrid --split dev --cases evaluation/n8n_cases.json --output evaluation/results/n8n-hybrid-dev.json
+python -m flow_atlas.evaluation.evaluation_pipeline benchmark --strategy rerank --split dev --cases evaluation/n8n_cases.json --output evaluation/results/n8n-rerank-dev.json
 ```
 
 Each report records the active collection, source commit, case count, errors, per-case retrieved IDs and source paths, and metric denominators. Chunk Hit@k and MRR require exact evidence chunks; source Hit@k and source MRR allow another chunk from the same source page. Both views matter because a page can span several chunks. Unanswerable cases are excluded from retrieval averages and should be assessed with `--generate --guarded` for correct abstention. `--ragas` adds optional offline model-based scoring.
@@ -17,9 +17,9 @@ Run `--split holdout` once after selecting a default strategy. Do not tune the d
 Every chat submission writes metadata to `runtime/observability.sqlite`, including failures, stage timing, model usage, cost estimates, and retrieved source IDs. Raw questions, answers, and passages are excluded. `RAG_EVAL_CAPTURE=1` optionally retains the older `evaluation/interactions.jsonl` output. The chat UI does not capture question or answer text for review. The permission-restricted `evaluation/review_interactions.jsonl` store and `record_review_interaction()` helper remain available for an explicit, consented offline review workflow. Redaction is best effort; users should not submit credentials or customer data. `triage` reads SQLite by default, joins consented review text by request ID when present, and flags failures and retries. A candidate is never ground truth until independently reviewed against its source.
 
 ```bash
-python evaluation_pipeline.py triage
-python evaluation_pipeline.py purge-review --request-id REQUEST_ID
-python evaluation_pipeline.py purge-review --older-than-days 30
+python -m flow_atlas.evaluation.evaluation_pipeline triage
+python -m flow_atlas.evaluation.evaluation_pipeline purge-review --request-id REQUEST_ID
+python -m flow_atlas.evaluation.evaluation_pipeline purge-review --older-than-days 30
 ```
 
 The purge command removes matching records from both the review store and candidate queue. Run the 30-day purge as a local maintenance step; this demo has no background scheduler.

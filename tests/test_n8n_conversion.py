@@ -6,9 +6,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import chromadb
-import n8n_ingest
+from flow_atlas.ingestion import n8n_ingest
 from flow_atlas.assistant import rag_workflow
-from evaluation_pipeline import (record_interaction, record_review_interaction,
+from flow_atlas.evaluation.evaluation_pipeline import (record_interaction, record_review_interaction,
                                  purge_review_interaction, run_triage)
 
 
@@ -76,10 +76,10 @@ class N8nConversionTest(unittest.TestCase):
             manifest.write_text('{"collection":"previous"}', encoding="utf-8")
             args = Namespace(source_repo=repo, source_commit="abc123", chroma_dir=chroma_dir,
                              collection="staging", chunk_size=200, chunk_overlap=20, batch_size=10)
-            with (patch("n8n_ingest.source_commit", return_value="abc123"),
-                  patch.dict("n8n_ingest.os.environ", {"OPENAI_API_KEY": "key"}),
-                  patch("n8n_ingest.observability.DB_PATH", Path(root) / "telemetry.sqlite"),
-                  patch("n8n_ingest.OpenAI") as openai):
+            with (patch("flow_atlas.ingestion.n8n_ingest.source_commit", return_value="abc123"),
+                  patch.dict("flow_atlas.ingestion.n8n_ingest.os.environ", {"OPENAI_API_KEY": "key"}),
+                  patch("flow_atlas.ingestion.n8n_ingest.observability.DB_PATH", Path(root) / "telemetry.sqlite"),
+                  patch("flow_atlas.ingestion.n8n_ingest.OpenAI") as openai):
                 openai.return_value.embeddings.create.side_effect = RuntimeError("embedding down")
                 with self.assertRaisesRegex(RuntimeError, "embedding down"):
                     n8n_ingest.build(args)

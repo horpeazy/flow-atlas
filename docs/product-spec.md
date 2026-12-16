@@ -20,7 +20,7 @@ This is a conversion of the existing Python application. Keep its ingestion, ret
 6. The planned-answer path is a design extension to the existing read-only assistant. It reuses the router call and pinned index; it does not connect to or modify a user's n8n instance.
 7. A broad request should receive an explicit, configurable blueprint when safe assumptions suffice. Clarification comes first only when a missing choice prevents a useful or safe plan.
 
-The implementation uses `n8n_ingest.py` as the index builder; `embedding_pipeline.py` is a compatibility entry point. The source-checked benchmark contains 12 development cases and four fresh holdout cases. The cases need independent human review before the project can claim measured answer accuracy. The [scorecard](../evaluation/scorecard.md) records observed results and one failure-driven workflow change.
+The implementation uses `flow_atlas/ingestion/n8n_ingest.py` as the index builder; `flow_atlas/ingestion/embedding_pipeline.py` is a compatibility entry point. The source-checked benchmark contains 12 development cases and four fresh holdout cases. The cases need independent human review before the project can claim measured answer accuracy. The [scorecard](../evaluation/scorecard.md) records observed results and one failure-driven workflow change.
 
 ## 2. User journeys and required behavior
 
@@ -93,13 +93,13 @@ The first release uses the repository's local Chroma `PersistentClient` for a si
 | Concern | First-release choice | Existing code to reuse or change |
 | --- | --- | --- |
 | UI | Streamlit | Adapt `chat.py`; move live Ragas scoring out of the normal response path. |
-| Ingestion and chunking | Python + `langchain-text-splitters` | Adapt `embedding_pipeline.py`; replace NASA path rules and custom splitting. |
-| Embeddings and generation | Official OpenAI Python SDK; Pydantic for structured model outputs | Reuse `llm_client.py`, `rag_workflow.py`, and embedding calls. |
-| Planning workflow | Pydantic typed plan and evidence matrix; bounded OpenAI calls | Implemented in `planned_workflow.py` and dispatched by `rag_workflow.py`. |
-| Vector store | Local Chroma | Reuse `rag_client.py`; add active-revision handling. |
-| Lexical and hybrid retrieval | `bm25s` plus explicit rank fusion | Replace custom BM25 in `retrieval_strategies.py`; preserve comparable strategy outputs. |
-| Reranking | `sentence-transformers` CrossEncoder, benchmark gated | Replace LLM-based ordering in `retrieval_strategies.py`. |
-| Offline evaluation | Existing Python evaluation CLI, optional Ragas | Adapt `evaluation_pipeline.py`, `ragas_evaluator.py`, and `evaluation/`. |
+| Ingestion and chunking | Python + `langchain-text-splitters` | Adapt `flow_atlas/ingestion/embedding_pipeline.py`; replace NASA path rules and custom splitting. |
+| Embeddings and generation | Official OpenAI Python SDK; Pydantic for structured model outputs | Reuse `flow_atlas/assistant/llm_client.py`, `flow_atlas/assistant/rag_workflow.py`, and embedding calls. |
+| Planning workflow | Pydantic typed plan and evidence matrix; bounded OpenAI calls | Implemented in `flow_atlas/assistant/planned_workflow.py` and dispatched by `flow_atlas/assistant/rag_workflow.py`. |
+| Vector store | Local Chroma | Reuse `flow_atlas/retrieval/rag_client.py`; add active-revision handling. |
+| Lexical and hybrid retrieval | `bm25s` plus explicit rank fusion | Replace custom BM25 in `flow_atlas/retrieval/retrieval_strategies.py`; preserve comparable strategy outputs. |
+| Reranking | `sentence-transformers` CrossEncoder, benchmark gated | Replace LLM-based ordering in `flow_atlas/retrieval/retrieval_strategies.py`. |
+| Offline evaluation | Existing Python evaluation CLI, optional Ragas | Adapt `flow_atlas/evaluation/evaluation_pipeline.py`, `flow_atlas/evaluation/ragas_evaluator.py`, and `evaluation/`. |
 | Planned-path telemetry | Metadata-only SQLite events | Route, plan version, component coverage, source IDs, stages, and model usage are recorded without retaining raw prompts or passages. |
 | Tests | Existing `unittest` suite | Update NASA-specific fixtures and add corpus, citation, ambiguity, and privacy cases under `tests/`. |
 
@@ -138,10 +138,10 @@ streamlit run chat.py
 **Required first-release CLI behavior** (exact ingest flags may be finalized during implementation and then documented in the README):
 
 ```bash
-python embedding_pipeline.py --source-repo ./n8n-docs --source-commit <pinned-sha> --collection <staging-name>
-python evaluation_pipeline.py benchmark --strategy semantic --cases evaluation/n8n_cases.json --output evaluation/results/semantic.json
-python evaluation_pipeline.py benchmark --strategy hybrid --cases evaluation/n8n_cases.json --output evaluation/results/hybrid.json
-python evaluation_pipeline.py benchmark --strategy rerank --cases evaluation/n8n_cases.json --output evaluation/results/rerank.json
+python -m flow_atlas.ingestion.embedding_pipeline --source-repo ./n8n-docs --source-commit <pinned-sha> --collection <staging-name>
+python -m flow_atlas.evaluation.evaluation_pipeline benchmark --strategy semantic --cases evaluation/n8n_cases.json --output evaluation/results/semantic.json
+python -m flow_atlas.evaluation.evaluation_pipeline benchmark --strategy hybrid --cases evaluation/n8n_cases.json --output evaluation/results/hybrid.json
+python -m flow_atlas.evaluation.evaluation_pipeline benchmark --strategy rerank --cases evaluation/n8n_cases.json --output evaluation/results/rerank.json
 ```
 
 The README must contain the exact commands that were actually implemented and run, the source revision, setup prerequisites, and a measured scorecard. Generated indexes, secrets, captured interactions, and raw private review data stay out of Git.

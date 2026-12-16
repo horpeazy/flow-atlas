@@ -38,6 +38,28 @@ flowchart LR
 
 The active index is built from n8n documentation commit `115fb52f4080da31c411ca4e88ac9cb339b81eeb`. The recorded local build contains **1,531 pages and 12,657 passages**. The app uses Python, Streamlit, Chroma, OpenAI models, BM25S, and an optional CrossEncoder. See the [complete architecture map](docs/architecture-map.md) for the live request path, index lifecycle, telemetry, evaluation, and deployment boundaries. The [system design](docs/system-design.md) and [product spec](docs/product-spec.md) cover routing, evidence checks, privacy, and failure behavior.
 
+## Repository layout
+
+```text
+chat.py                 Streamlit Cloud entry point
+healthcheck.py          Container health check
+flow_atlas/
+  ui/                   Chat layout, browser history, CSS and JavaScript
+  assistant/            Routing, answer generation and workflow planning
+  retrieval/            Chroma access, hybrid search and embedding configuration
+  operations/           Admission limits, telemetry and index bootstrap
+  ingestion/            Offline documentation index builder
+  evaluation/           Offline benchmark and review tools
+  utils/                Shared logging
+scripts/                Release packaging command
+evaluation/             Benchmark cases and scorecard data
+deploy/                 Index artifact pin and optional nginx configuration
+tests/                  Unit and integration tests
+docs/                   Design and operations documentation
+```
+
+Run command-line tools from the repository root with `python -m flow_atlas.<package>.<module>` so package imports resolve consistently. `chat.py` remains at the root because it is the configured Streamlit Community Cloud entry point.
+
 ## Run locally
 
 **Requirements:** Python 3.12+, Git, an OpenAI API key, and enough local disk space for the documentation and index. Ingestion and chat make paid API calls. Keep the generated index and `.env` out of Git.
@@ -56,7 +78,7 @@ mkdir -p source/n8n-docs
 git -C source/n8n-docs init
 git -C source/n8n-docs fetch --depth 1 https://github.com/n8n-io/n8n-docs.git 115fb52f4080da31c411ca4e88ac9cb339b81eeb
 git -C source/n8n-docs checkout --detach FETCH_HEAD
-python n8n_ingest.py --source-repo source/n8n-docs --source-commit 115fb52f4080da31c411ca4e88ac9cb339b81eeb
+python -m flow_atlas.ingestion.n8n_ingest --source-repo source/n8n-docs --source-commit 115fb52f4080da31c411ca4e88ac9cb339b81eeb
 streamlit run chat.py
 ```
 
@@ -68,9 +90,9 @@ Run the test suite and the source-checked retrieval benchmark:
 
 ```bash
 python -m unittest discover -s tests -q
-python evaluation_pipeline.py benchmark --strategy semantic --cases evaluation/n8n_cases.json --output evaluation/results/semantic.json
-python evaluation_pipeline.py benchmark --strategy hybrid --cases evaluation/n8n_cases.json --output evaluation/results/hybrid.json
-python evaluation_pipeline.py benchmark --strategy rerank --cases evaluation/n8n_cases.json --output evaluation/results/rerank.json
+python -m flow_atlas.evaluation.evaluation_pipeline benchmark --strategy semantic --cases evaluation/n8n_cases.json --output evaluation/results/semantic.json
+python -m flow_atlas.evaluation.evaluation_pipeline benchmark --strategy hybrid --cases evaluation/n8n_cases.json --output evaluation/results/hybrid.json
+python -m flow_atlas.evaluation.evaluation_pipeline benchmark --strategy rerank --cases evaluation/n8n_cases.json --output evaluation/results/rerank.json
 ```
 
 The [scorecard](evaluation/scorecard.md) records this development comparison at top 3:
@@ -86,8 +108,8 @@ Semantic is the current default because it covered more relevant source pages in
 ## Observability and operations
 
 ```bash
-python observability.py --days 7
-python evaluation_pipeline.py triage
+python -m flow_atlas.operations.observability --days 7
+python -m flow_atlas.evaluation.evaluation_pipeline triage
 ```
 
 The report includes outcome counts, error and abstention rates, p50/p95 latency, route and stage metrics, provider-reported input/output tokens, estimated cost, and incomplete-cost flags. Raw questions, answers, passages, and secrets are not stored in the operational database. Browser-local saved chats can be deleted in the sidebar; anyone sharing that browser profile can see them. See the [evaluation guide](evaluation/README.md) for review-data retention and the [production runbook](docs/production-runbook.md) for deployment, limits, backups, and monitoring. Community Cloud telemetry is temporary; see its [demo limits](docs/streamlit-community-cloud.md#demo-limits).

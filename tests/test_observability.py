@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from flow_atlas.operations import observability
-import evaluation_pipeline
+from flow_atlas.evaluation import evaluation_pipeline
 
 
 def test_success_records_stages_calls_hits_and_private_metadata(tmp_path, monkeypatch):

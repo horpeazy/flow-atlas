@@ -13,10 +13,10 @@ flowchart LR
         browser <-->|open / rename / delete / autosave| history
     end
     subgraph cloud[Streamlit Community Cloud — live, single instance]
-        ui[chat.py + ui_layout.py + browser_history.py]
-        guard[production_guard.py: admission control]
-        workflow[rag_workflow.py + planned_workflow.py]
-        search[rag_client.py + retrieval_strategies.py]
+        ui[chat.py + flow_atlas/ui]
+        guard[flow_atlas/operations: admission control]
+        workflow[flow_atlas/assistant: routing and planning]
+        search[flow_atlas/retrieval: search strategies]
         index[(Local Chroma + active_index.json)]
         telemetry[(Local SQLite: telemetry + quota)]
         secrets[Cloud Secrets: API key, provider URL, HMAC secret, limits]
@@ -182,15 +182,15 @@ flowchart LR
 
 | Component | When it runs | Responsibility |
 | --- | --- | --- |
-| `chat.py`, `ui_layout.py`, `assets/app.css` | Live request | Streamlit session, chat UI, sources and feedback presentation |
-| `browser_history.py`, `assets/browser_history.js` | Live browser | Browser-local autosave, chat selection, stable title, rename and deletion |
-| `production_guard.py` | Live request | Session identity, rate/concurrency limits and budget reservations |
-| `rag_workflow.py`, `planned_workflow.py` | Live request | Routing, evidence decisions, single-question and multi-component answer paths |
-| `rag_client.py`, `retrieval_strategies.py` | Live request | Chroma access, semantic/hybrid search, BM25S fusion and optional reranking |
-| `llm_client.py`, `embedding_model_config.py` | Live request and offline build | Provider calls, structured outputs, embeddings and model configuration |
-| `observability.py`, `utils/logger.py` | Live request and offline build | Trace rows, stage/call/hit records, reports and diagnostic logging |
-| `n8n_ingest.py`, `embedding_pipeline.py` | Offline build | Source cleaning, chunking, provenance, embedding batches and staged indexing |
-| `scripts/package_index.py`, `deploy/index-artifact.json`, `index_bootstrap.py` | Release and cold start | Package, pin, download and verify the prebuilt index |
-| `evaluation_pipeline.py`, `ragas_evaluator.py`, `evaluation/` | Offline evaluation | Source-checked cases, retrieval benchmarks, triage and optional RAGAS |
+| `chat.py`, `flow_atlas/ui/ui_layout.py`, `flow_atlas/ui/assets/app.css` | Live request | Streamlit session, chat UI, sources and feedback presentation |
+| `flow_atlas/ui/browser_history.py`, `flow_atlas/ui/assets/browser_history.js` | Live browser | Browser-local autosave, chat selection, stable title, rename and deletion |
+| `flow_atlas/operations/production_guard.py` | Live request | Session identity, rate/concurrency limits and budget reservations |
+| `flow_atlas/assistant/rag_workflow.py`, `flow_atlas/assistant/planned_workflow.py` | Live request | Routing, evidence decisions, single-question and multi-component answer paths |
+| `flow_atlas/retrieval/rag_client.py`, `flow_atlas/retrieval/retrieval_strategies.py` | Live request | Chroma access, semantic/hybrid search, BM25S fusion and optional reranking |
+| `flow_atlas/assistant/llm_client.py`, `flow_atlas/retrieval/embedding_model_config.py` | Live request and offline build | Provider calls, structured outputs, embeddings and model configuration |
+| `flow_atlas/operations/observability.py`, `flow_atlas/utils/logger.py` | Live request and offline build | Trace rows, stage/call/hit records, reports and diagnostic logging |
+| `flow_atlas/ingestion/n8n_ingest.py`, `flow_atlas/ingestion/embedding_pipeline.py` | Offline build | Source cleaning, chunking, provenance, embedding batches and staged indexing |
+| `scripts/package_index.py`, `deploy/index-artifact.json`, `flow_atlas/operations/index_bootstrap.py` | Release and cold start | Package, pin, download and verify the prebuilt index |
+| `flow_atlas/evaluation/evaluation_pipeline.py`, `flow_atlas/evaluation/ragas_evaluator.py`, `evaluation/` | Offline evaluation | Source-checked cases, retrieval benchmarks, triage and optional RAGAS |
 | `.github/workflows/tests.yml`, `tests/` | CI | Python tests and Docker image/import checks |
 | `Dockerfile`, `compose.yaml`, `deploy/nginx.conf.template`, `healthcheck.py` | Alternative host | Persistent single-instance container deployment |

@@ -20,7 +20,7 @@ from openai import AsyncOpenAI
 from flow_atlas.assistant import llm_client
 from flow_atlas.operations import observability
 from flow_atlas.retrieval import rag_client
-import ragas_evaluator
+from flow_atlas.evaluation import ragas_evaluator
 from flow_atlas.assistant import rag_workflow
 
 

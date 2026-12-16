@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
-import ragas_evaluator
+from flow_atlas.evaluation import ragas_evaluator
 
 
 class RagasEvaluatorTest(unittest.TestCase):

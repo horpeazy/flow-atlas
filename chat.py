@@ -212,7 +212,7 @@ def main() -> None:
             )
             if os.getenv("RAG_EVAL_CAPTURE") == "1":
                 try:
-                    import evaluation_pipeline
+                    from flow_atlas.evaluation import evaluation_pipeline
                     evaluation_pipeline.record_interaction(
                         Path(os.getenv("RAG_EVAL_LOG", "evaluation/interactions.jsonl")),
                         question=prompt, answer=response,
