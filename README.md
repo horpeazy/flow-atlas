@@ -36,7 +36,7 @@ flowchart LR
   V --> O
 ```
 
-The active index is built from n8n documentation commit `115fb52f4080da31c411ca4e88ac9cb339b81eeb`. The recorded local build contains **1,531 pages and 12,657 passages**. The app uses Python, Streamlit, Chroma, OpenAI models, BM25S, and an optional CrossEncoder. The [system design](docs/system-design.md) and [product spec](docs/product-spec.md) cover routing, evidence checks, privacy, and failure behavior.
+The active index is built from n8n documentation commit `115fb52f4080da31c411ca4e88ac9cb339b81eeb`. The recorded local build contains **1,531 pages and 12,657 passages**. The app uses Python, Streamlit, Chroma, OpenAI models, BM25S, and an optional CrossEncoder. See the [complete architecture map](docs/architecture-map.md) for the live request path, index lifecycle, telemetry, evaluation, and deployment boundaries. The [system design](docs/system-design.md) and [product spec](docs/product-spec.md) cover routing, evidence checks, privacy, and failure behavior.
 
 ## Run locally
 
