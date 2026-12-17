@@ -41,7 +41,7 @@ The browser keeps conversation text in its own `localStorage`. The server keeps 
 
 ```mermaid
 flowchart TB
-    input[chat input or one of three randomized suggested questions] --> validate[chat.py: length check; session/chat/request IDs]
+    input[chat input or one of three randomized suggested questions] --> validate[answer_service: length check; request ID from chat.py]
     validate --> admission[production_guard: session HMAC; global + per-session minute/day quotas; concurrency; reserved daily budget]
     admission -->|denied| denied[Busy / budget response + rejection trace]
     admission -->|admitted| trace[observability.Trace: request ID, start time, model, index revision]
@@ -182,12 +182,13 @@ flowchart LR
 
 | Component | When it runs | Responsibility |
 | --- | --- | --- |
-| `chat.py`, `flow_atlas/ui/ui_layout.py`, `flow_atlas/ui/assets/app.css` | Live request | Streamlit session, chat UI, sources and feedback presentation |
+| `chat.py`, `flow_atlas/ui/ui_layout.py`, `flow_atlas/ui/assets/app.css` | Live request | Streamlit session, chat UI and feedback presentation |
+| `flow_atlas/application/answer_service.py` | Live request | Input checks, admission, workflow call, source formatting, tracing and optional evaluation capture |
 | `flow_atlas/ui/browser_history.py`, `flow_atlas/ui/assets/browser_history.js` | Live browser | Browser-local autosave, chat selection, stable title, rename and deletion |
 | `flow_atlas/operations/production_guard.py` | Live request | Session identity, rate/concurrency limits and budget reservations |
 | `flow_atlas/assistant/rag_workflow.py`, `flow_atlas/assistant/planned_workflow.py` | Live request | Routing, evidence decisions, single-question and multi-component answer paths |
-| `flow_atlas/retrieval/rag_client.py`, `flow_atlas/retrieval/retrieval_strategies.py` | Live request | Chroma access, semantic/hybrid search, BM25S fusion and optional reranking |
-| `flow_atlas/assistant/llm_client.py`, `flow_atlas/retrieval/embedding_model_config.py` | Live request and offline build | Provider calls, structured outputs, embeddings and model configuration |
+| `flow_atlas/retrieval/rag_client.py`, `flow_atlas/retrieval/search_engine.py`, `flow_atlas/retrieval/retrieval_strategies.py` | Live request | Chroma access, shared embedding/vector search, BM25S fusion and optional reranking |
+| `flow_atlas/assistant/llm_client.py`, `flow_atlas/operations/provider_config.py`, `flow_atlas/retrieval/embedding_model_config.py` | Live request and offline build | Provider calls, shared client settings, embeddings and model configuration |
 | `flow_atlas/operations/observability.py`, `flow_atlas/utils/logger.py` | Live request and offline build | Trace rows, stage/call/hit records, reports and diagnostic logging |
 | `flow_atlas/ingestion/n8n_ingest.py`, `flow_atlas/ingestion/embedding_pipeline.py` | Offline build | Source cleaning, chunking, provenance, embedding batches and staged indexing |
 | `scripts/package_index.py`, `deploy/index-artifact.json`, `flow_atlas/operations/index_bootstrap.py` | Release and cold start | Package, pin, download and verify the prebuilt index |

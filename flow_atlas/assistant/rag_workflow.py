@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, StrictBool
 
 from flow_atlas.assistant import llm_client
 from flow_atlas.assistant.contracts import AnswerOutcome, answer_outcome
+from flow_atlas.operations.provider_config import client_options
 from flow_atlas.operations import observability
 from flow_atlas.assistant import planned_workflow
 from flow_atlas.retrieval import rag_client
@@ -196,12 +197,7 @@ def answer_question(
     context_filter = {"deployment": {"$in": [deployment, "unspecified"]}} if deployment else None
     if deployment:
         question = f"{question}\nDeployment context: {deployment}."
-    client = OpenAI(
-        api_key=api_key,
-        base_url=os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1",
-        timeout=30.0,
-        max_retries=1,
-    )
+    client = OpenAI(api_key=api_key, **client_options())
     retrieval_retries = 0
     generation_retries = 0
     fallbacks: list[str] = []

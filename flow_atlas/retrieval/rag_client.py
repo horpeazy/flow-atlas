@@ -7,7 +7,9 @@ import os
 import json
 import re
 from flow_atlas.operations import observability
+from flow_atlas.operations.provider_config import client_options
 from flow_atlas.retrieval.embedding_model_config import collection_embedding_model
+from flow_atlas.retrieval import search_engine
 from flow_atlas.retrieval.retrieval_strategies import (
     chroma_result,
     lexical_index_for,
@@ -115,8 +117,7 @@ def retrieve_documents(collection, query: str, n_results: int = 3,
     if not key:
         raise ValueError("OpenAI API key is required for retrieval")
     embedding_model = embedding_model_for_collection(collection)
-    base_url = os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1"
-    client = OpenAI(base_url=base_url, api_key=key, timeout=30.0, max_retries=1)
+    client = OpenAI(api_key=key, **client_options())
 
     info = {"strategy": strategy, "original_query": query, "query_used": query,
             "fallbacks": []}
@@ -130,20 +131,17 @@ def retrieve_documents(collection, query: str, n_results: int = 3,
             info["fallbacks"].append("query_rewrite")
     info["query_used"] = search_query
 
-    with observability.stage("embed_query"):
-        embedding = observability.model_call(
-            "query_embedding", "embedding", embedding_model,
-            lambda: client.embeddings.create(model=embedding_model, input=search_query),
-        )
+    embedding = search_engine.embed_queries(
+        client, embedding_model, search_query,
+        stage="embed_query", operation="query_embedding",
+    )
     logger.info(embedding.usage)
     embedding = embedding.data[0].embedding
 
     candidate_count = max(n_results, 12, min(20, n_results * 4)) if strategy in {"rerank", "hybrid"} else n_results
-    query_args = {"query_embeddings": embedding, "n_results": candidate_count}
-    if query_filter:
-        query_args["where"] = query_filter
-    with observability.stage("vector_search"):
-        vector_result = collection.query(**query_args)
+    vector_result = search_engine.vector_search(
+        collection, embedding, candidate_count, query_filter, stage="vector_search",
+    )
     candidates = result_rows(vector_result)
     if strategy == "hybrid":
         try:
@@ -178,23 +176,19 @@ def retrieve_plan_candidates(collection, questions: List[str], *, api_key: str,
     if not 1 <= selected_count <= candidate_count <= 20:
         raise ValueError("Invalid planned retrieval limits")
     embedding_model = embedding_model_for_collection(collection)
-    client = OpenAI(api_key=api_key,
-                    base_url=os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1",
-                    timeout=30.0, max_retries=1)
+    client = OpenAI(api_key=api_key, **client_options())
     try:
-        with observability.stage("plan_embed_queries"):
-            response = observability.model_call(
-                "plan_query_embeddings", "embedding", embedding_model,
-                lambda: client.embeddings.create(model=embedding_model, input=questions),
-            )
+        response = search_engine.embed_queries(
+            client, embedding_model, questions,
+            stage="plan_embed_queries", operation="plan_query_embeddings",
+        )
         vectors = [item.embedding for item in sorted(response.data, key=lambda item: item.index)]
         if len(vectors) != len(questions):
             raise ValueError("Embedding response count does not match plan")
-        query_args = {"query_embeddings": vectors, "n_results": candidate_count}
-        if metadata_filter:
-            query_args["where"] = metadata_filter
-        with observability.stage("plan_vector_search"):
-            vector_results = collection.query(**query_args)
+        vector_results = search_engine.vector_search(
+            collection, vectors, candidate_count, metadata_filter,
+            stage="plan_vector_search",
+        )
         if len(vector_results["ids"]) != len(questions):
             raise ValueError("Vector result count does not match plan")
         lexical_failed = False

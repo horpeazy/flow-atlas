@@ -4,8 +4,6 @@
 import os
 import random
 import re
-import sqlite3
-import time
 import uuid
 from pathlib import Path
 
@@ -18,7 +16,7 @@ from flow_atlas.operations import observability
 from flow_atlas.operations import production_guard
 from flow_atlas.operations import index_bootstrap
 from flow_atlas.retrieval import rag_client
-from flow_atlas.assistant import rag_workflow
+from flow_atlas.application import answer_service
 from flow_atlas.ui import browser_history, ui_layout
 from flow_atlas.utils.logger import logger
 
@@ -149,101 +147,50 @@ def main() -> None:
 
     request_id = uuid.uuid4().hex
     model = os.getenv("CHAT_MODEL", "gpt-4.1-mini")
-    if limits is not None and model not in observability.PRICES:
+    history = st.session_state.messages.copy()
+    st.session_state.messages.append({"role": "user", "content": prompt})
+    with st.chat_message("user", avatar=":material/person:"):
+        st.markdown(prompt)
+    try:
+        with st.chat_message("assistant", avatar=":material/support_agent:"):
+            progress = st.empty()
+            progress.markdown(TYPING_INDICATOR, unsafe_allow_html=True)
+            try:
+                completed = answer_service.answer(
+                    collection, prompt, api_key, history=history,
+                    request_id=request_id, session_id=st.session_state.session_id,
+                    manifest=manifest, model=model, limits=limits,
+                    app_env=os.getenv("APP_ENV", "development"),
+                    client_headers=st.context.headers,
+                    strategy=DEFAULT_STRATEGY, top_k=DEFAULT_TOP_K,
+                )
+            finally:
+                progress.empty()
+            response = completed.outcome["answer"]
+            sources = completed.sources
+            st.write_stream(verified_answer_chunks(response))
+            if sources:
+                with st.expander(f"View sources · {len(sources)}"):
+                    for source in sources:
+                        st.markdown(source)
+    except answer_service.ServiceNotConfigured:
+        st.session_state.messages.pop()
         logger.error("Production model has no cost estimate")
         st.error("The service is not configured yet.")
         return
-    if len(prompt) > 2000:
-        with observability.Trace(request_id=request_id, question_chars=len(prompt), model=model) as trace:
-            trace.finish(status="validation_rejected")
-        st.error("Please keep the question under 2000 characters.")
+    except answer_service.QuestionTooLong as exc:
+        st.session_state.messages.pop()
+        st.error(str(exc))
         return
-    admitted = False
-    try:
-        if limits is not None:
-            client_key = (production_guard.session_fingerprint(st.session_state.session_id)
-                          if os.getenv("APP_ENV") == "community_cloud"
-                          else production_guard.client_fingerprint(st.context.headers))
-            production_guard.admit_request(observability.DB_PATH, request_id, limits,
-                                           client_key)
-            admitted = True
-        with observability.Trace(
-            request_id=request_id, session_id=st.session_state.session_id,
-            question_chars=len(prompt), strategy=DEFAULT_STRATEGY, deployment=None,
-            collection=manifest["collection"], source_commit=manifest["source_commit"],
-            model=model,
-        ) as trace:
-            history = st.session_state.messages.copy()
-            st.session_state.messages.append({"role": "user", "content": prompt})
-            with st.chat_message("user", avatar=":material/person:"):
-                st.markdown(prompt)
-            with st.chat_message("assistant", avatar=":material/support_agent:"):
-                progress = st.empty()
-                progress.markdown(TYPING_INDICATOR, unsafe_allow_html=True)
-                try:
-                    outcome = rag_workflow.answer_question(
-                        collection, prompt, api_key, n_results=DEFAULT_TOP_K,
-                        conversation_history=history,
-                        model=model,
-                        strategy=DEFAULT_STRATEGY,
-                    )
-                finally:
-                    progress.empty()
-                response = outcome["answer"]
-                result = outcome["retrieval_result"]
-                sources = outcome.get("source_attributions") or (
-                    rag_client.format_source_attributions(
-                        result["documents"][0], result["metadatas"][0], result["ids"][0],
-                        include_chunk_ids=False,
-                    ) if outcome["status"] in {"answered", "planned_answer", "partial_plan"} else []
-                )
-                st.write_stream(verified_answer_chunks(response))
-                if sources:
-                    with st.expander(f"View sources · {len(sources)}"):
-                        for source in sources:
-                            st.markdown(source)
-            trace.finish(
-                status=outcome["status"], answer_chars=len(response),
-                retrieval_retries=outcome["retrieval_retries"],
-                generation_retries=outcome["generation_retries"],
-                retrieved_count=len(outcome["retrieved_ids"]),
-                citation_count=len(re.findall(r"\[\d+\]", response)),
-                fallbacks=result.get("retrieval_info", {}).get("fallbacks", []),
-            )
-            if os.getenv("RAG_EVAL_CAPTURE") == "1":
-                try:
-                    from flow_atlas.evaluation import evaluation_pipeline
-                    evaluation_pipeline.record_interaction(
-                        Path(os.getenv("RAG_EVAL_LOG", "evaluation/interactions.jsonl")),
-                        question=prompt, answer=response,
-                        retrieved_ids=outcome["retrieved_ids"],
-                        retrieved_contexts=result["documents"][0],
-                        collection=manifest["collection"], model=model,
-                        retrieval_strategy=result.get("retrieval_info", {}).get(
-                            "strategy", DEFAULT_STRATEGY), workflow_status=outcome["status"],
-                        retrieval_retries=outcome["retrieval_retries"],
-                        generation_retries=outcome["generation_retries"],
-                        duration_ms=round((time.monotonic() - trace.started) * 1000),
-                        fallbacks=result.get("retrieval_info", {}).get("fallbacks", []),
-                        request_id=request_id,
-                    )
-                except OSError as exc:
-                    logger.error("Could not save interaction metadata: %s", type(exc).__name__)
     except production_guard.AdmissionDenied as exc:
-        with observability.Trace(request_id=request_id, question_chars=len(prompt), model=model) as trace:
-            trace.finish(status=exc.status)
+        st.session_state.messages.pop()
         st.warning(exc.message)
         return
     except Exception as exc:
+        st.session_state.messages.pop()
         logger.error("Support answer failed: %s (request %s)", type(exc).__name__, request_id)
         st.error(f"Could not verify an answer right now. Please try again. Reference: {request_id[:8]}")
         return
-    finally:
-        if admitted:
-            try:
-                production_guard.release_request(observability.DB_PATH, request_id)
-            except (OSError, sqlite3.Error) as exc:
-                logger.error("Could not release request admission: %s", type(exc).__name__)
     st.session_state.messages.append({"role": "assistant", "content": response,
                                       "sources": sources, "request_id": request_id})
     st.rerun()

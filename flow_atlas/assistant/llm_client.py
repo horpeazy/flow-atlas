@@ -1,9 +1,9 @@
-import os
 from typing import Dict, List
 from openai import OpenAI
 from dotenv import load_dotenv
 from flow_atlas.utils.logger import logger
 from flow_atlas.operations import observability
+from flow_atlas.operations.provider_config import client_options
 
 load_dotenv()
 
@@ -45,8 +45,7 @@ def generate_response(openai_key: str, user_message: str, context: str,
     messages.append({"role": "user", "content": f"Context:\n\n{context}"})
     messages.append({"role": "user", "content": user_message})
 
-    base_url= os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
-    client = OpenAI(api_key=openai_key, base_url=base_url, timeout=30.0, max_retries=1)
+    client = OpenAI(api_key=openai_key, **client_options())
 
     try:
         response = observability.model_call("generation", "chat", model, lambda: client.chat.completions.create(
@@ -79,12 +78,7 @@ def generate_conversational_response(openai_key: str, user_message: str,
         if item.get("role") in {"user", "assistant"}
     )
     messages.append({"role": "user", "content": user_message})
-    client = OpenAI(
-        api_key=openai_key,
-        base_url=os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1"),
-        timeout=30.0,
-        max_retries=1,
-    )
+    client = OpenAI(api_key=openai_key, **client_options())
     try:
         response = observability.model_call("direct_generation", "chat", model, lambda: client.chat.completions.create(
             model=model, messages=messages, temperature=0, max_tokens=300,

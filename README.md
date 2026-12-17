@@ -45,9 +45,10 @@ chat.py                 Streamlit Cloud entry point
 healthcheck.py          Container health check
 flow_atlas/
   ui/                   Chat layout, browser history, CSS and JavaScript
+  application/          Request admission, workflow orchestration and telemetry
   assistant/            Routing, answer generation and workflow planning
-  retrieval/            Chroma access, hybrid search and embedding configuration
-  operations/           Admission limits, telemetry and index bootstrap
+  retrieval/            Chroma access, shared search mechanics and ranking strategies
+  operations/           Admission limits, provider settings, telemetry and index bootstrap
   ingestion/            Offline documentation index builder
   evaluation/           Offline benchmark and review tools
   utils/                Shared logging
