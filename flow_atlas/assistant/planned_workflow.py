@@ -8,7 +8,9 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, StrictBool
 
 from flow_atlas.operations import observability
+from flow_atlas.assistant.contracts import AnswerOutcome, answer_outcome
 from flow_atlas.retrieval import rag_client
+from flow_atlas.retrieval.source_policy import validate_sources
 
 
 PLAN_VERSION = "v1"
@@ -87,12 +89,10 @@ def _validate_plan(plan: WorkPlan) -> None:
 
 
 def _validate_sources(result: dict, expected_commit: str) -> None:
-    for metadata in result["metadatas"][0]:
-        metadata = metadata or {}
-        commit, path = metadata.get("source_commit", ""), metadata.get("source_path", "")
-        if (commit != expected_commit or not path.startswith("docs/")
-                or metadata.get("url") != f"https://github.com/n8n-io/n8n-docs/blob/{commit}/{path}"):
-            raise ValueError("Planned retrieval contains an invalid source")
+    try:
+        validate_sources(result, expected_commit)
+    except ValueError:
+        raise ValueError("Planned retrieval contains an invalid source") from None
 
 
 def _validate_assessment(plan: WorkPlan, results: list[dict],
@@ -130,18 +130,18 @@ def _merged_result(results: list[dict]) -> dict:
                 "strategy": "planned_hybrid", "fallbacks": fallbacks}}
 
 
-def _outcome(status: str, answer: str, result: dict, components: list[dict]) -> dict:
+def _outcome(status: str, answer: str, result: dict, components: list[dict]) -> AnswerOutcome:
     cited = {int(number) for number in re.findall(r"\[(\d+)\]", answer)}
     source_attributions = [
         f"[{index}] [{(metadata or {}).get('title') or (metadata or {}).get('source_path', 'Source')}]"
         f"({(metadata or {}).get('url', '')})"
         for index, metadata in enumerate(result["metadatas"][0], 1) if index in cited
     ]
-    return {"status": status, "answer": answer, "retrieval_result": result,
-            "retrieved_ids": result["ids"][0], "retrieval_retries": 0,
-            "generation_retries": 0, "route": "planned_rag", "plan_version": PLAN_VERSION,
-            "component_count": len(components), "components": components,
-            "source_attributions": source_attributions}
+    return answer_outcome(
+        status, answer, result, route="planned_rag", plan_version=PLAN_VERSION,
+        component_count=len(components), components=components,
+        source_attributions=source_attributions,
+    )
 
 
 def _evidence_outline(plan: WorkPlan, assessment: EvidenceAssessment,

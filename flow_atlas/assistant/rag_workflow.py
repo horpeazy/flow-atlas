@@ -9,9 +9,11 @@ from openai import OpenAI
 from pydantic import BaseModel, ConfigDict, StrictBool
 
 from flow_atlas.assistant import llm_client
+from flow_atlas.assistant.contracts import AnswerOutcome, answer_outcome
 from flow_atlas.operations import observability
 from flow_atlas.assistant import planned_workflow
 from flow_atlas.retrieval import rag_client
+from flow_atlas.retrieval.source_policy import validate_sources
 
 
 INSUFFICIENT_EVIDENCE = (
@@ -31,10 +33,6 @@ OUT_OF_SCOPE = (
     "I can help with n8n documentation, workflows, and integrations. "
     "I can't research topics outside n8n here."
 )
-def _empty_retrieval_result() -> dict[str, list]:
-    return {"ids": [[]], "documents": [[]], "metadatas": [[]], "distances": [[]]}
-
-
 class JudgeVerdict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -185,7 +183,7 @@ def answer_question(
     conversation_history: list[dict] | None = None,
     model: str = "gpt-4.1-mini",
     strategy: str = "semantic", deployment: str | None = None,
-) -> dict[str, Any]:
+) -> AnswerOutcome:
     """Search twice at most, with one bounded same-page expansion on failed evidence."""
     if not question.strip() or len(question) > 2000:
         raise ValueError("Question must be between 1 and 2000 characters")
@@ -194,11 +192,7 @@ def answer_question(
     if re.fullmatch(r"(?:what(?:'s| is) your name|who are you|tell me your name)[?.! ]*",
                     question.strip(), flags=re.IGNORECASE):
         observability.record_route("direct")
-        return {
-            "status": "direct", "answer": "I'm Flow Atlas, your n8n documentation assistant.",
-            "retrieval_result": _empty_retrieval_result(), "retrieved_ids": [],
-            "retrieval_retries": 0, "generation_retries": 0,
-        }
+        return answer_outcome("direct", "I'm Flow Atlas, your n8n documentation assistant.")
     context_filter = {"deployment": {"$in": [deployment, "unspecified"]}} if deployment else None
     if deployment:
         question = f"{question}\nDeployment context: {deployment}."
@@ -216,33 +210,15 @@ def answer_question(
             route = route_message(client, question, conversation_history)
         observability.record_route(route)
         if route == "out_of_scope":
-            return {
-                "status": "out_of_scope", "answer": OUT_OF_SCOPE,
-                "retrieval_result": _empty_retrieval_result(), "retrieved_ids": [],
-                "retrieval_retries": 0, "generation_retries": 0,
-            }
+            return answer_outcome("out_of_scope", OUT_OF_SCOPE)
         if route == "private":
-            return {
-                "status": "private_data_unavailable",
-                "answer": PRIVATE_DATA_UNAVAILABLE,
-                "retrieval_result": _empty_retrieval_result(),
-                "retrieved_ids": [],
-                "retrieval_retries": 0,
-                "generation_retries": 0,
-            }
+            return answer_outcome("private_data_unavailable", PRIVATE_DATA_UNAVAILABLE)
         if route == "direct":
             with observability.stage("direct_generate"):
                 answer = llm_client.generate_conversational_response(
                     api_key, question, conversation_history or [], model=model,
                 )
-            return {
-                "status": "direct",
-                "answer": answer,
-                "retrieval_result": _empty_retrieval_result(),
-                "retrieved_ids": [],
-                "retrieval_retries": 0,
-                "generation_retries": 0,
-            }
+            return answer_outcome("direct", answer)
 
         if route == "planned_rag":
             return planned_workflow.answer_planned_question(
@@ -316,15 +292,10 @@ def answer_question(
                     if contexts else (False, "No documents found")
                 )
 
-        outcome = {
-            "retrieval_result": result,
-            "retrieved_ids": result["ids"][0],
-            "retrieval_retries": retrieval_retries,
-            "generation_retries": generation_retries,
-        }
         result.setdefault("retrieval_info", {})["fallbacks"] = fallbacks
         if not sufficient:
-            return {**outcome, "status": "insufficient_evidence", "answer": INSUFFICIENT_EVIDENCE}
+            return answer_outcome("insufficient_evidence", INSUFFICIENT_EVIDENCE, result,
+                                  retrieval_retries=retrieval_retries)
 
         context = rag_client.format_context(
             result["documents"][0], result["metadatas"][0], result["ids"][0]
@@ -349,21 +320,20 @@ def answer_question(
                     client, question, answer, contexts, conversation_history
                 )
 
-        outcome["generation_retries"] = generation_retries
         if not acceptable:
-            return {**outcome, "status": "unverified_answer", "answer": UNVERIFIED_ANSWER}
-        return {**outcome, "status": "answered", "answer": answer}
+            return answer_outcome("unverified_answer", UNVERIFIED_ANSWER, result,
+                                  retrieval_retries=retrieval_retries,
+                                  generation_retries=generation_retries)
+        return answer_outcome("answered", answer, result,
+                              retrieval_retries=retrieval_retries,
+                              generation_retries=generation_retries)
     finally:
         client.close()
 
 
 def _validate_sources(result: dict, expected_commit: str | None = None) -> None:
     """Only allow citations to this pinned documentation repository."""
-    for metadata in result.get("metadatas", [[]])[0]:
-        url = (metadata or {}).get("url", "")
-        commit = (metadata or {}).get("source_commit", "")
-        path = (metadata or {}).get("source_path", "")
-        expected_url = f"https://github.com/n8n-io/n8n-docs/blob/{commit}/{path}"
-        if (not commit or not path.startswith("docs/") or url != expected_url
-                or (expected_commit and commit != expected_commit)):
-            raise ValueError("Retrieved source has no valid n8n documentation URL")
+    try:
+        validate_sources(result, expected_commit)
+    except ValueError:
+        raise ValueError("Retrieved source has no valid n8n documentation URL") from None
