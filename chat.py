@@ -128,6 +128,7 @@ def main() -> None:
                 with st.expander(f"View sources · {len(message['sources'])}"):
                     for source in message["sources"]:
                         st.markdown(source)
+            ui_layout.render_workflow_trace(message.get("workflow_trace", []))
             if message["role"] == "assistant" and message.get("request_id"):
                 rating = st.feedback("thumbs", key=f"feedback_{message['request_id']}")
                 if rating is not None:
@@ -169,6 +170,7 @@ def main() -> None:
             response = completed.outcome["answer"]
             sources = completed.sources
             st.write_stream(verified_answer_chunks(response))
+            ui_layout.render_workflow_trace(completed.workflow_trace)
             if sources:
                 with st.expander(f"View sources · {len(sources)}"):
                     for source in sources:
@@ -192,7 +194,8 @@ def main() -> None:
         st.error(f"Could not verify an answer right now. Please try again. Reference: {request_id[:8]}")
         return
     st.session_state.messages.append({"role": "assistant", "content": response,
-                                      "sources": sources, "request_id": request_id})
+                                      "sources": sources, "request_id": request_id,
+                                      "workflow_trace": completed.workflow_trace})
     st.rerun()
 
 

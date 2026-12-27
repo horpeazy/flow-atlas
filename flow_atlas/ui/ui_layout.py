@@ -29,3 +29,26 @@ def render_header(manifest: dict) -> None:
 
 def render_suggestions() -> None:
     st.markdown('<p class="atlas-suggestion-label">Try a question</p>', unsafe_allow_html=True)
+
+
+def render_workflow_trace(events: list[dict]) -> None:
+    """Show completed operations without exposing prompts or retrieved passages."""
+    if not events:
+        return
+    with st.expander("View workflow trace"):
+        for event in events:
+            label = event["step"].replace("_", " ").capitalize()
+            details = [event["status"]]
+            if event.get("route"):
+                details.append(event["route"])
+            if "attempt" in event:
+                details.append(f"attempt {event['attempt']}")
+            if "provider" in event:
+                details.extend([event["provider"], event["model"]])
+            if "duration_ms" in event:
+                details.append(f"{event['duration_ms'] / 1000:.2f} s")
+            if "retrieved_count" in event:
+                details.append(f"{event['retrieved_count']} passages")
+                details.append(f"{event['retrieval_retries']} retrieval retries")
+                details.append(f"{event['generation_retries']} generation retries")
+            st.text(label + " · " + " · ".join(details))

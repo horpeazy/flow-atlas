@@ -3,6 +3,8 @@
 import bm25s
 import re
 import time
+from flow_atlas.operations.provider_config import chat_call
+
 from collections import defaultdict
 from typing import Any
 
@@ -25,11 +27,7 @@ def rewrite_query(client: Any, question: str, history: list[dict] | None = None)
         f"{item.get('role', 'user')}: {str(item.get('content', ''))[:400]}"
         for item in recent if item.get("role") in {"user", "assistant"}
     )
-    response = observability.model_call("query_rewrite", "chat", "gpt-4.1-mini", lambda: client.chat.completions.create(
-        model="gpt-4.1-mini",
-        temperature=0,
-        max_tokens=120,
-        messages=[
+    response = chat_call(client, "query_rewrite", 'create', model="gpt-4.1-mini", temperature=0, max_tokens=120, messages=[
             {"role": "system", "content": (
                 "Rewrite the final question as one concise, standalone n8n documentation search query. "
                 "Resolve pronouns using the conversation when possible. Preserve exact names, "
@@ -37,8 +35,7 @@ def rewrite_query(client: Any, question: str, history: list[dict] | None = None)
                 "Return only the query text."
             )},
             {"role": "user", "content": f"Conversation:\n{conversation}\nQuestion: {question}"},
-        ],
-    ))
+        ])
     rewritten = (response.choices[0].message.content or "").strip().strip('"')
     return rewritten if rewritten and len(rewritten) <= 400 else question
 
