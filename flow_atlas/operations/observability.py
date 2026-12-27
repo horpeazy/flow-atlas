@@ -133,6 +133,7 @@ class Trace:
         self.last_stage: str | None = None
         self._token = None
         self.outcome: dict[str, Any] = {}
+        self.events: list[dict] = []
 
     def __enter__(self) -> "Trace":
         self.started = time.monotonic()
@@ -193,6 +194,8 @@ def stage(name: str, attempt: int = 1):
         error = type(exc).__name__
         raise
     finally:
+        trace.events.append({"step": name, "attempt": attempt, "status": "error" if error else "ok",
+                             "duration_ms": round((time.monotonic() - started) * 1000, 3)})
         with connection(trace.path) as db:
             db.execute("""INSERT INTO stages
                 (request_id,name,attempt,started_at,duration_ms,status,error_type)
@@ -201,11 +204,11 @@ def stage(name: str, attempt: int = 1):
                 "error" if error else "ok", error))
 
 
-def model_call(purpose: str, kind: str, model: str, invoke: Callable[[], Any]) -> Any:
+def model_call(purpose: str, kind: str, model: str, invoke: Callable[[], Any], *, provider: str | None = None) -> Any:
     trace = _current.get()
     if trace is None:
         return invoke()
-    provider = "custom" if os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/") != "https://api.openai.com/v1" else "openai"
+    provider = provider or ("custom" if os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/") != "https://api.openai.com/v1" else "openai")
     started_at, started = _utc(), time.monotonic()
     response, error = None, None
     try:
@@ -215,6 +218,9 @@ def model_call(purpose: str, kind: str, model: str, invoke: Callable[[], Any]) -
         error = type(exc).__name__
         raise
     finally:
+        trace.events.append({"step": purpose, "status": "error" if error else "ok",
+                             "provider": provider, "model": model,
+                             "duration_ms": round((time.monotonic() - started) * 1000, 3)})
         usage = _field(response, "usage")
         input_tokens = _field(usage, "prompt_tokens", _field(usage, "input_tokens"))
         output_tokens = _field(usage, "completion_tokens", _field(usage, "output_tokens"))
@@ -316,6 +322,7 @@ def record_route(route: str) -> None:
     trace = _current.get()
     if trace is None:
         return
+    trace.events.append({"step": "routing_decision", "status": "ok", "route": route})
     with connection(trace.path) as db:
         db.execute("UPDATE interactions SET route=?, strategy=CASE WHEN ?='planned_rag' "
                    "THEN 'planned_hybrid' ELSE strategy END WHERE request_id=?",

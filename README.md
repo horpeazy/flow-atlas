@@ -122,3 +122,30 @@ The report includes outcome counts, error and abstention rates, p50/p95 latency,
 - Product-version and Cloud versus self-hosted applicability are not always explicit in the docs. The app asks for context or states assumptions, but this still needs broader evaluation.
 - Model-based evidence and answer checks reduce some errors; they do not prove every generated claim correct.
 - This project was adapted from the [Udacity CD13318 RAG exercise](https://github.com/udacity/cd13318-exercises-project). The upstream repository carries its [own license](https://github.com/udacity/cd13318-exercises-project/blob/main/LICENSE.md). The n8n source documentation has a [separate license](https://github.com/n8n-io/n8n-docs/blob/115fb52f4080da31c411ca4e88ac9cb339b81eeb/LICENSE.md). The source tree is not committed; the generated index is distributed as a separately attributed release asset for the demo.
+
+## Provider fallback and workflow trace
+
+Set `CHAT_FALLBACK_PROVIDERS` to a JSON array of up to two OpenAI-compatible
+chat providers, each with `name`, `base_url`, `model`, and `api_key_env`. Put the
+credential in the environment variable named by `api_key_env`. The default is an
+empty list. Endpoints must use HTTPS. Backup models must support structured
+outputs through the OpenAI SDK as well as chat completions.
+
+Chat calls try backups in order after connection failures, timeouts, HTTP 408,
+429, or server errors. Authentication errors, invalid requests, refusals, and
+invalid structured responses retain their existing failure behavior. Each backup
+attempt has a 30-second transport timeout and no SDK retries. Embeddings continue
+using the original provider so vectors remain compatible with the pinned index.
+Planned chat calls share the existing 45-second soft workflow budget. Backups
+are skipped once it expires and their timeouts use the remaining budget.
+An in-flight primary SDK retry or non-chat retrieval call may still overrun this
+soft deadline. Other chat paths retain their existing per-call timeouts.
+Fallback requests send the same context to the configured backup provider.
+Custom provider costs are recorded as unknown, which can affect budget admission.
+
+Each completed answer includes a collapsible **View workflow trace** panel with
+model attempts, providers, elapsed time, workflow stages, retrieved passage count,
+retry counts, route, and final outcome. The panel includes failed model attempts before
+a successful fallback. It is a completed execution record and is saved with the
+browser chat history. It contains no prompts, passages, credentials, or model
+reasoning. A request that fails entirely uses the existing error message.

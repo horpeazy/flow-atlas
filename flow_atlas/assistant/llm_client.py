@@ -1,3 +1,4 @@
+from flow_atlas.operations.provider_config import chat_call
 from typing import Dict, List
 from openai import OpenAI
 from dotenv import load_dotenv
@@ -48,12 +49,7 @@ def generate_response(openai_key: str, user_message: str, context: str,
     client = OpenAI(api_key=openai_key, **client_options())
 
     try:
-        response = observability.model_call("generation", "chat", model, lambda: client.chat.completions.create(
-            model=model,
-            messages=messages,
-            temperature=0,
-            max_tokens=1500
-        ))
+        response = chat_call(client, "generation", 'create', model=model, messages=messages, temperature=0, max_tokens=1500)
         return response.choices[0].message.content.strip()
     finally:
         client.close()
@@ -80,9 +76,7 @@ def generate_conversational_response(openai_key: str, user_message: str,
     messages.append({"role": "user", "content": user_message})
     client = OpenAI(api_key=openai_key, **client_options())
     try:
-        response = observability.model_call("direct_generation", "chat", model, lambda: client.chat.completions.create(
-            model=model, messages=messages, temperature=0, max_tokens=300,
-        ))
+        response = chat_call(client, "direct_generation", 'create', model=model, messages=messages, temperature=0, max_tokens=300)
         return response.choices[0].message.content.strip()
     finally:
         client.close()

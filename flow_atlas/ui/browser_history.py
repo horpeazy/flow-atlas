@@ -1,6 +1,7 @@
 """Automatic chat history stored in the visitor's browser, never in SQLite."""
 
 import re
+import math
 import uuid
 from pathlib import Path
 
@@ -62,6 +63,7 @@ def storage_messages(messages: list[dict]) -> list[dict]:
         {
             "role": message["role"], "content": message["content"],
             "sources": message.get("sources") or [],
+            **({"workflow_trace": message["workflow_trace"]} if message.get("workflow_trace") else {}),
         }
         for message in messages
         if message.get("role") in {"user", "assistant"}
@@ -87,7 +89,34 @@ def validate_saved_chat(chat: object) -> tuple[str, list[dict]] | None:
                 or not isinstance(sources, list) or len(sources) > 20
                 or any(not isinstance(item, str) or len(item) > 1000 for item in sources)):
             return None
-        clean.append({"role": message["role"], "content": content, "sources": sources})
+        events = message.get("workflow_trace", [])
+        if not isinstance(events, list) or len(events) > 200:
+            return None
+        allowed = {"step", "status", "route", "provider", "model", "attempt", "duration_ms",
+                   "retrieved_count", "retrieval_retries", "generation_retries"}
+        for event in events:
+            if (not isinstance(event, dict) or not set(event) <= allowed
+                    or not all(isinstance(event.get(key), str) for key in ("step", "status"))
+                    or any(not isinstance(value, (str, int, float)) or isinstance(value, bool)
+                           or (isinstance(value, str) and len(value) > 200)
+                           for value in event.values())):
+                return None
+            if any(key in event and not isinstance(event[key], (int, float))
+                   for key in allowed - {"step", "status", "route", "provider", "model"}):
+                return None
+            if any(key in event and not isinstance(event[key], str) for key in ("provider", "model", "route")):
+                return None
+            if any(isinstance(value, (int, float)) and (value < 0 or value > 1e12 or not math.isfinite(value))
+                   for value in event.values()):
+                return None
+            if "provider" in event and not isinstance(event.get("model"), str):
+                return None
+            if "retrieved_count" in event and not {"retrieval_retries", "generation_retries"} <= set(event):
+                return None
+        cleaned = {"role": message["role"], "content": content, "sources": sources}
+        if events:
+            cleaned["workflow_trace"] = events
+        clean.append(cleaned)
     return identifier, clean
 
 

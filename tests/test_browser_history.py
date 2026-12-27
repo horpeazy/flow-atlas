@@ -58,3 +58,19 @@ class BrowserHistoryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WorkflowTraceHistoryTest(unittest.TestCase):
+    def test_trace_round_trip_and_rejects_malformed_saved_events(self):
+        from flow_atlas.ui.browser_history import storage_messages, validate_saved_chat
+        event = {"step": "generation", "status": "ok", "provider": "backup",
+                 "model": "model", "duration_ms": 123}
+        messages = [{"role": "assistant", "content": "Answer", "workflow_trace": [event]}]
+        payload = storage_messages(messages)
+        saved = validate_saved_chat({"id": "a" * 32, "messages": payload})
+        self.assertEqual(saved[1][0]["workflow_trace"], [event])
+        for invalid in [dict(event, provider=123), dict(event, duration_ms="bad"),
+                        dict(event, duration_ms=float("nan")), dict(event, secret="hidden")]:
+            with self.subTest(invalid=invalid):
+                self.assertIsNone(validate_saved_chat({"id": "a" * 32, "messages": [
+                    {"role": "assistant", "content": "Answer", "workflow_trace": [invalid]}]}))

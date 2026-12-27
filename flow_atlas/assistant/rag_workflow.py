@@ -3,6 +3,8 @@
 import json
 import os
 import re
+from flow_atlas.operations.provider_config import chat_call
+
 from typing import Any, Literal
 
 from openai import OpenAI
@@ -56,16 +58,10 @@ def _recent_history(history: list[dict] | None) -> list[dict[str, str]]:
 
 def _judge_verdict(client: Any, instructions: str, payload: dict,
                    purpose: str) -> JudgeVerdict:
-    response = observability.model_call(purpose, "chat", "gpt-4.1-mini", lambda: client.chat.completions.parse(
-        model="gpt-4.1-mini",
-        temperature=0,
-        max_tokens=350,
-        messages=[
+    response = chat_call(client, purpose, 'parse', model="gpt-4.1-mini", temperature=0, max_tokens=350, messages=[
             {"role": "system", "content": instructions},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
-        ],
-        response_format=JudgeVerdict,
-    ))
+        ], response_format=JudgeVerdict)
     verdict = response.choices[0].message.parsed
     if not isinstance(verdict, JudgeVerdict):
         raise ValueError("Judge returned no parsed verdict")
@@ -74,11 +70,7 @@ def _judge_verdict(client: Any, instructions: str, payload: dict,
 
 def route_message(client: Any, question: str, history: list[dict] | None = None) -> str:
     """Classify the current turn using the existing router call."""
-    response = observability.model_call("route", "chat", "gpt-4.1-mini", lambda: client.chat.completions.parse(
-        model="gpt-4.1-mini",
-        temperature=0,
-        max_tokens=40,
-        messages=[
+    response = chat_call(client, "route", 'parse', model="gpt-4.1-mini", temperature=0, max_tokens=40, messages=[
             {"role": "system", "content": (
                 "Route the current user turn. Return single_rag for one specific n8n "
                 "fact, setting, node usage, or troubleshooting question. Return planned_rag "
@@ -97,9 +89,7 @@ def route_message(client: Any, question: str, history: list[dict] | None = None)
             {"role": "user", "content": json.dumps({
                 "question": question, "recent_conversation": _recent_history(history)
             }, ensure_ascii=False)},
-        ],
-        response_format=QueryRoute,
-    ))
+        ], response_format=QueryRoute)
     route = response.choices[0].message.parsed
     if not isinstance(route, QueryRoute):
         raise ValueError("Message router returned no parsed route")
@@ -159,11 +149,7 @@ def rewrite_retry_query(
     history: list[dict] | None = None,
 ) -> str:
     """Try a different search phrasing while preserving the user's named facts."""
-    response = observability.model_call("retry_rewrite", "chat", "gpt-4.1-mini", lambda: client.chat.completions.create(
-        model="gpt-4.1-mini",
-        temperature=0,
-        max_tokens=120,
-        messages=[
+    response = chat_call(client, "retry_rewrite", 'create', model="gpt-4.1-mini", temperature=0, max_tokens=120, messages=[
             {"role": "system", "content": (
                 "Write one alternative n8n documentation search query. Preserve exact node "
                 "names, error codes, deployment context, and uncertainty from the original question. "
@@ -173,8 +159,7 @@ def rewrite_retry_query(
                 "question": question, "previous_query": previous_query,
                 "failure_reason": reason, "recent_conversation": _recent_history(history)
             })},
-        ],
-    ))
+        ])
     query = (response.choices[0].message.content or "").strip().strip('"')
     return query if query and len(query) <= 400 else previous_query
 

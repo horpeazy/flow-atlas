@@ -3,6 +3,8 @@
 import json
 import re
 import time
+from flow_atlas.operations.provider_config import chat_call, chat_time_budget
+
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, StrictBool
@@ -61,14 +63,10 @@ class PlanVerdict(BaseModel):
 
 def _parsed_call(client: Any, model: str, purpose: str, schema: type[BaseModel],
                  instructions: str, payload: dict, max_tokens: int) -> BaseModel:
-    response = observability.model_call(purpose, "chat", model, lambda: client.chat.completions.parse(
-        model=model, temperature=0, max_tokens=max_tokens,
-        messages=[
+    response = chat_call(client, purpose, 'parse', model=model, temperature=0, max_tokens=max_tokens, messages=[
             {"role": "system", "content": instructions},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
-        ],
-        response_format=schema,
-    ))
+        ], response_format=schema)
     parsed = response.choices[0].message.parsed
     if not isinstance(parsed, schema):
         raise ValueError(f"{purpose} returned no parsed result")
@@ -163,6 +161,7 @@ def _evidence_outline(plan: WorkPlan, assessment: EvidenceAssessment,
     return "\n\n".join(lines)
 
 
+@chat_time_budget(MAX_PLAN_SECONDS)
 def answer_planned_question(collection: Any, question: str, client: Any, api_key: str,
                             *, model: str, conversation_history: list[dict] | None = None,
                             metadata_filter: dict | None = None) -> dict:
@@ -249,9 +248,7 @@ def answer_planned_question(collection: Any, question: str, client: Any, api_key
     if time.monotonic() - started > MAX_PLAN_SECONDS:
         raise TimeoutError("Planned answer budget exceeded")
     with observability.stage("plan_generate"):
-        response = observability.model_call("plan_generation", "chat", model, lambda: client.chat.completions.create(
-            model=model, temperature=0, max_tokens=1800,
-            messages=[
+        response = chat_call(client, "plan_generation", 'create', model=model, temperature=0, max_tokens=1800, messages=[
                 {"role": "system", "content": (
                     "You are an independent, read-only n8n documentation assistant. "
                     "Compose an actionable, ordered workflow blueprint from the plan and "
@@ -270,8 +267,7 @@ def answer_planned_question(collection: Any, question: str, client: Any, api_key
                     "assumptions": plan.assumptions, "components": components,
                     "sources": sources,
                 }, ensure_ascii=False)},
-            ],
-        ))
+            ])
         answer = (response.choices[0].message.content or "").strip()
     citations = [int(number) for number in re.findall(r"\[(\d+)\]", answer)]
     if not answer or not citations or any(number < 1 or number > len(sources) for number in citations):

@@ -87,6 +87,8 @@ class ChatWorkflowTest(unittest.TestCase):
         self.assertTrue(any("abc123" in item.value for item in app.markdown))
         self.assertTrue(any("Webhook configuration" in item.value for item in app.markdown))
         self.assertTrue(any("View sources" in item.label for item in app.expander))
+        self.assertTrue(any("View workflow trace" == item.label for item in app.expander))
+        self.assertTrue(any("1 passages" in item.value for item in app.text))
         self.assertFalse(any("chunk-1" in item.value for item in app.markdown))
 
     def test_chat_shows_safe_result_and_records_retry_status(self):

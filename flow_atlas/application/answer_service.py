@@ -1,6 +1,6 @@
 """Coordinate one answer request independently of the Streamlit UI."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import os
 from pathlib import Path
 import re
@@ -26,6 +26,7 @@ class QuestionTooLong(ValueError):
 class AnswerResult:
     outcome: AnswerOutcome
     sources: list[str]
+    workflow_trace: list[dict] = field(default_factory=list)
 
 
 def answer(
@@ -96,7 +97,13 @@ def answer(
                     )
                 except OSError as exc:
                     logger.error("Could not save interaction metadata: %s", type(exc).__name__)
-        return AnswerResult(outcome=outcome, sources=sources)
+        return AnswerResult(outcome=outcome, sources=sources, workflow_trace=[
+            *trace.events, {"step": "result", "status": outcome["status"],
+                            "route": outcome.get("route", ""),
+                            "retrieved_count": len(outcome["retrieved_ids"]),
+                            "retrieval_retries": outcome["retrieval_retries"],
+                            "generation_retries": outcome["generation_retries"]},
+        ])
     except production_guard.AdmissionDenied as exc:
         with observability.Trace(request_id=request_id, question_chars=len(prompt), model=model) as trace:
             trace.finish(status=exc.status)
